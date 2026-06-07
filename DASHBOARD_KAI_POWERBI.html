@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<!-- 
+  ╔══════════════════════════════════════════════════════════╗
+  ║  DASHBOARD ARSIP ZSD KAI — VERSI POWER BI COMPATIBLE   ║
+  ║                                                          ║
+  ║  CARA PASANG DI POWER BI:                               ║
+  ║  1. Buka Power BI Desktop / Power BI Service            ║
+  ║  2. Insert > More visuals > From marketplace            ║
+  ║  3. Cari & install "HTML Content" visual (by valQ)      ║
+  ║  4. Masukkan visual HTML Content ke kanvas              ║
+  ║  5. Di field "HTML Content", masukkan kolom yang        ║
+  ║     berisi URL atau teks konten HTML ini                ║
+  ║                                                          ║
+  ║  ALTERNATIF LEBIH MUDAH:                                ║
+  ║  Gunakan visual "HTML Viewer" atau publish ke           ║
+  ║  web server lalu embed via iframe                        ║
+  ╚══════════════════════════════════════════════════════════╝
+-->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Arsip — ZSD KAI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Fallback: apabila Google Fonts diblokir Power BI sandbox */
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:        #f1f5f9;
+    --surface:   #ffffff;
+    --surface2:  #f8fafc;
+    --border:    #e2e8f0;
+    --text:      #1e293b;
+    --muted:     #64748b;
+    --accent:    #2563eb;
+    --accent2:   #0891b2;
+    --green:     #16a34a;
+    --amber:     #d97706;
+    --red:       #dc2626;
+    --purple:    #7c3aed;
+    --gold:      #d97706;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100%; }
+  input, select, button, textarea { color: var(--text); }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; min-height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 230px; flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 0;
+    position: sticky; top: 0; align-self: flex-start;
+    min-height: 100vh;
+    z-index: 10;
+  }
+  .sidebar-brand {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .brand-text { line-height: 1.2; }
+  .brand-title { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: 0.5px; }
+  .brand-sub { font-size: 10px; color: var(--muted); font-weight: 400; letter-spacing: 0.3px; }
+
+  .sidebar-nav { flex: 1; padding: 12px 10px; }
+  .nav-section-label {
+    font-size: 9px; font-weight: 600; color: var(--muted);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 8px 10px 4px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px; cursor: pointer;
+    color: var(--muted); font-size: 13px; font-weight: 500;
+    transition: all 0.15s; margin-bottom: 2px; user-select: none;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(59,130,246,0.12); color: var(--accent); border-color: rgba(59,130,246,0.2); }
+  .nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-item .nav-num {
+    font-size: 9px; font-weight: 700; font-family: 'DM Mono', monospace;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); padding: 1px 5px; border-radius: 4px;
+    margin-right: 2px; flex-shrink: 0;
+  }
+  .nav-item.active .nav-num {
+    background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.25);
+    color: var(--accent);
+  }
+  .nav-sub-desc {
+    font-size: 10px; color: var(--muted); padding: 0 10px 6px 38px; line-height: 1.5;
+  }
+  .nav-badge {
+    margin-left: auto; font-size: 10px; font-family: 'DM Mono', monospace;
+    background: rgba(239,68,68,0.15); color: var(--red);
+    padding: 1px 6px; border-radius: 10px; font-weight: 600;
+  }
+
+  .sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--muted);
+  }
+  .sidebar-footer strong { color: var(--text); display: block; font-size: 12px; margin-bottom: 2px; }
+
+  /* ── MAIN CONTENT ── */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-title { font-size: 16px; font-weight: 700; flex: 1; }
+  .topbar-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px;
+    width: 220px;
+  }
+  .search-box input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; width: 100%;
+  }
+  .search-box input::placeholder { color: var(--muted); }
+  .search-icon { color: var(--muted); font-size: 13px; }
+
+  .topbar-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 12px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s; border: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--border); }
+
+  .notif-btn {
+    position: relative; padding: 7px 10px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; font-size: 14px;
+  }
+  .notif-dot {
+    position: absolute; top: 5px; right: 5px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--red); border: 2px solid #ffffff;
+  }
+
+  .page-content {
+    flex: 1; padding: 20px 24px;
+  }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── STATS ROW ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(37,99,235,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: 0.3px; margin-bottom: 8px; }
+  .stat-value { font-size: 26px; font-weight: 700; line-height: 1; font-family: 'DM Mono', monospace; }
+  .stat-value.blue { color: var(--accent); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.purple { color: var(--purple); }
+  .stat-meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .stat-change { font-size: 11px; font-weight: 600; }
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+  .stat-icon { position: absolute; right: 14px; top: 14px; font-size: 20px; opacity: 0.2; }
+
+  /* ── GRID LAYOUT ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-bottom: 14px; }
+  .span-2 { grid-column: span 2; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+    position: relative;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .card-badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    font-weight: 600; font-family: 'DM Mono', monospace;
+  }
+  .badge-blue { background: rgba(59,130,246,0.12); color: var(--accent); }
+  .badge-green { background: rgba(34,197,94,0.12); color: var(--green); }
+  .badge-amber { background: rgba(245,158,11,0.12); color: var(--amber); }
+  .badge-red { background: rgba(239,68,68,0.12); color: var(--red); }
+
+  /* ── CHART BARS ── */
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 11px; color: var(--muted); width: 110px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .bar-val { font-size: 11px; color: var(--muted); width: 52px; text-align: right; font-family: 'DM Mono', monospace; }
+
+  /* ── SPARKLINE SVG CHART ── */
+  .chart-area { width: 100%; overflow: visible; }
+
+  /* ── PIE CHART ── */
+  .pie-wrap { display: flex; align-items: center; gap: 20px; }
+  .pie-svg { flex-shrink: 0; }
+  .pie-legend { display: flex; flex-direction: column; gap: 8px; }
+  .pie-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .pie-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .pie-legend-val { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+
+  /* ── DONUT ── */
+  .donut-wrap { display: flex; align-items: center; gap: 16px; }
+  .donut-center { text-align: center; }
+  .donut-num { font-size: 22px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--text); }
+  .donut-label { font-size: 10px; color: var(--muted); }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    padding: 8px 10px; text-align: left; font-size: 10px;
+    color: var(--muted); font-weight: 600; letter-spacing: 0.8px;
+    text-transform: uppercase; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 9px 10px; font-size: 12px;
+    border-bottom: 1px solid rgba(226,232,240,0.8);
+    vertical-align: middle;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(37,99,235,0.04); }
+  .data-table .mono { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 600;
+  }
+  .pill-green { background: rgba(34,197,94,0.1); color: var(--green); }
+  .pill-amber { background: rgba(245,158,11,0.1); color: var(--amber); }
+  .pill-red { background: rgba(239,68,68,0.1); color: var(--red); }
+  .pill-blue { background: rgba(59,130,246,0.1); color: var(--accent); }
+  .pill-purple { background: rgba(167,139,250,0.1); color: var(--purple); }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px;
+    margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .filter-label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; }
+  .filter-select {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 12px; padding: 5px 10px; border-radius: 7px;
+    outline: none; cursor: pointer;
+  }
+  .filter-select:focus { border-color: var(--accent); }
+  .filter-divider { width: 1px; height: 20px; background: var(--border); }
+  .filter-count { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* ── NEW FILTER PANEL (2-row) ── */
+  .filter-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 16px; overflow: hidden;
+  }
+  .filter-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; flex-wrap: wrap;
+  }
+  .filter-row-periode { background: rgba(37,99,235,0.03); }
+  .filter-row-atribut { border-top: 1px solid var(--border); }
+  .filter-row-label {
+    font-size: 9px; font-weight: 700; color: var(--muted);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    width: 56px; flex-shrink: 0;
+  }
+  .filter-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+  .filter-date-wrap {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 7px; padding: 4px 8px;
+  }
+  .filter-date-wrap:focus-within { border-color: var(--accent); }
+  .filter-date-lbl { font-size: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .filter-date-input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: 11px;
+    cursor: pointer; width: 110px;
+  }
+  .filter-date-input::-webkit-calendar-picker-indicator { filter: invert(0.4) sepia(1) saturate(0); cursor: pointer; }
+  .filter-active-chips {
+    display: flex; gap: 5px; flex-wrap: wrap; margin-left: auto; align-items: center;
+  }
+  .filter-chip-active {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 600;
+    background: rgba(59,130,246,0.12); color: var(--accent);
+    border: 1px solid rgba(59,130,246,0.2); cursor: pointer;
+    transition: all 0.12s;
+  }
+  .filter-chip-active:hover { background: rgba(239,68,68,0.12); color: var(--red); border-color: rgba(239,68,68,0.2); }
+  .filter-result-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 14px; border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .filter-result-count { font-size: 12px; font-family: 'DM Mono'; color: var(--accent); font-weight: 600; }
+  .filter-result-desc { font-size: 11px; color: var(--muted); flex: 1; }
+  .btn-filter-reset {
+    padding: 4px 12px; border-radius: 6px; cursor: pointer;
+    font-size: 11px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+    transition: all 0.12s; margin-left: auto;
+  }
+  .btn-filter-reset:hover { color: var(--red); border-color: rgba(239,68,68,0.3); }
+
+  /* ── SEARCH ACTIVITY ── */
+  .search-activity { display: flex; flex-direction: column; gap: 8px; }
+  .search-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; background: var(--surface2);
+    border-radius: 8px; font-size: 12px;
+  }
+  .search-rank { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); width: 20px; }
+  .search-term { flex: 1; font-weight: 500; }
+  .search-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+  .search-bar-mini { height: 4px; border-radius: 2px; background: var(--accent); margin-top: 3px; opacity: 0.5; }
+
+  /* ── TIMELINE / TREND ── */
+  .trend-months { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin-top: 12px; }
+  .trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .trend-bar-group { display: flex; gap: 2px; align-items: flex-end; width: 100%; justify-content: center; }
+  .trend-bar { width: 10px; border-radius: 2px 2px 0 0; min-height: 4px; transition: height 0.6s; }
+  .trend-month-label { font-size: 9px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* ── PROFILE PAGE ── */
+  .profile-hero {
+    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 50%, #e0f2fe 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px; margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .profile-hero::before {
+    content: ''; position: absolute; right: -60px; top: -60px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .profile-hero-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .profile-hero-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .profile-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .profile-tag {
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    border: 1px solid; letter-spacing: 0.3px;
+  }
+  .tag-blue { border-color: rgba(59,130,246,0.4); color: var(--accent); background: rgba(59,130,246,0.08); }
+  .tag-cyan { border-color: rgba(6,182,212,0.4); color: var(--accent2); background: rgba(6,182,212,0.08); }
+  .tag-green { border-color: rgba(34,197,94,0.4); color: var(--green); background: rgba(34,197,94,0.08); }
+
+  .workflow-steps { display: flex; align-items: center; gap: 0; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .wf-step {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 90px; position: relative;
+  }
+  .wf-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--surface2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; position: relative; z-index: 1;
+    transition: all 0.2s;
+  }
+  .wf-icon.active { border-color: var(--accent); background: rgba(59,130,246,0.1); }
+  .wf-label { font-size: 10px; color: var(--muted); margin-top: 6px; text-align: center; line-height: 1.3; }
+  .wf-arrow {
+    flex: 1; height: 2px; background: var(--border);
+    min-width: 20px; position: relative; top: -14px;
+  }
+
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .info-item {
+    background: var(--surface2); border-radius: 10px; padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .info-item-label { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .info-item-value { font-size: 14px; font-weight: 600; }
+
+  /* ── ARSIP LOKASI PAGE ── */
+  .lemari-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .lemari-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; text-align: center;
+    cursor: pointer; transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .lemari-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .lemari-card.full { border-color: rgba(239,68,68,0.4); }
+  .lemari-card.high { border-color: rgba(245,158,11,0.4); }
+  .lemari-card.ok { border-color: rgba(34,197,94,0.2); }
+  .lemari-icon { font-size: 24px; margin-bottom: 6px; }
+  .lemari-name { font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+  .lemari-loc { font-size: 10px; color: var(--muted); margin-bottom: 8px; }
+  .lemari-pct { font-size: 18px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .lemari-bar { height: 4px; background: var(--surface); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .lemari-fill { height: 100%; border-radius: 2px; }
+
+  /* ── PAGINATION ── */
+  .pagination { display: flex; align-items: center; gap: 6px; margin-top: 12px; justify-content: flex-end; }
+  .page-btn {
+    padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 12px; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+  }
+  .page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .page-btn:hover:not(.active) { background: var(--border); }
+
+  /* ── MICRO CHART ── */
+  .mini-line { width: 80px; height: 28px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── TOOLTIP ── */
+  .has-tooltip { position: relative; cursor: pointer; }
+  .tooltip {
+    display: none; position: absolute; z-index: 100;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; font-size: 11px;
+    white-space: nowrap; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    pointer-events: none;
+  }
+  .has-tooltip:hover .tooltip { display: block; }
+
+  .section-title {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    letter-spacing: 0.5px; text-transform: uppercase;
+    margin-bottom: 12px; margin-top: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .empty-state { text-align: center; padding: 30px; color: var(--muted); font-size: 13px; }
+  .loading-bar {
+    height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 1px; animation: loadbar 1.5s infinite;
+  }
+  @keyframes loadbar {
+    0% { width: 0; opacity: 1; }
+    100% { width: 100%; opacity: 0; }
+  }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;
+  }
+  .chip-masuk { background: rgba(59,130,246,0.12); color: var(--accent); }
+  .chip-keluar { background: rgba(167,139,250,0.12); color: var(--purple); }
+  .chip-internal { background: rgba(6,182,212,0.12); color: var(--accent2); }
+
+  .arah-indicator {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px;
+  }
+  .ind-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .score-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .score-text { position: absolute; font-size: 14px; font-weight: 700; font-family: 'DM Mono', monospace; }
+
+  /* ── ACTIVITY LOG ── */
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid rgba(226,232,240,0.8);
+    font-size: 12px;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    margin-top: 3px; border: 2px solid;
+  }
+  .dot-blue { background: rgba(59,130,246,0.3); border-color: var(--accent); }
+  .dot-green { background: rgba(34,197,94,0.3); border-color: var(--green); }
+  .dot-amber { background: rgba(245,158,11,0.3); border-color: var(--amber); }
+  .dot-red { background: rgba(239,68,68,0.3); border-color: var(--red); }
+  .activity-content { flex: 1; }
+  .activity-time { font-size: 10px; color: var(--muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+  /* page 2/3 top area */
+  .doc-summary-row { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-bottom: 14px; }
+  .doc-sum-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .doc-sum-icon { font-size: 14px; }
+  .doc-sum-val { font-size: 20px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .doc-sum-label { font-size: 10px; color: var(--muted); font-weight: 500; }
+
+  .two-col-charts { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; margin-bottom: 14px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+  /* ── INLINE SVG CHARTS ── */
+  svg text { font-family: 'DM Mono', monospace; }
+
+  /* ── INPUT DATA PAGE ── */
+  .input-page-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-section-title {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    letter-spacing: 1.2px; text-transform: uppercase;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .form-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .form-full { grid-column: span 2; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-label {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .form-input {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px;
+    outline: none; transition: border-color 0.15s;
+    width: 100%;
+  }
+  .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59,130,246,0.12); }
+  .form-input::placeholder { color: var(--muted); }
+  select.form-input { cursor: pointer; }
+  .form-input.error { border-color: var(--red); }
+
+  .jenis-toggle { display: flex; gap: 8px; }
+  .jenis-btn {
+    flex: 1; padding: 9px; border-radius: 8px; cursor: pointer;
+    font-size: 12px; font-weight: 600; text-align: center;
+    border: 1.5px solid var(--border); background: var(--bg);
+    color: var(--muted); transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .jenis-btn.sel-masuk { background: rgba(59,130,246,0.12); border-color: var(--accent); color: var(--accent); }
+  .jenis-btn.sel-keluar { background: rgba(167,139,250,0.12); border-color: var(--purple); color: var(--purple); }
+
+  .submit-row { display: flex; gap: 10px; margin-top: 6px; }
+  .btn-submit {
+    flex: 1; padding: 10px 16px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 700; font-family: 'DM Sans', sans-serif;
+    background: var(--accent); color: #fff; border: none;
+    transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-submit:hover { background: #2563eb; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-reset-form {
+    padding: 10px 16px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+    transition: all 0.15s;
+  }
+  .btn-reset-form:hover { color: var(--text); }
+
+  /* ── CSV UPLOAD ZONE ── */
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 12px;
+    padding: 32px 20px; text-align: center;
+    transition: all 0.2s; cursor: pointer;
+    background: var(--bg);
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(59,130,246,0.04);
+  }
+  .upload-zone input[type=file] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-icon { font-size: 32px; margin-bottom: 10px; }
+  .upload-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .upload-sub { font-size: 12px; color: var(--muted); }
+  .upload-formats {
+    display: flex; gap: 8px; justify-content: center; margin-top: 12px;
+  }
+  .format-chip {
+    padding: 3px 10px; border-radius: 4px; font-size: 10px; font-weight: 700;
+    background: rgba(6,182,212,0.1); color: var(--accent2);
+    font-family: 'DM Mono', monospace; letter-spacing: 0.5px;
+  }
+  .csv-preview {
+    margin-top: 14px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px; display: none;
+  }
+  .csv-preview.show { display: block; }
+  .csv-preview-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .csv-preview-title { font-size: 12px; font-weight: 600; }
+  .csv-row-count { font-size: 11px; font-family: 'DM Mono'; color: var(--accent2); }
+  .csv-table-wrap { overflow-x: auto; max-height: 180px; overflow-y: auto; }
+  .csv-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .csv-table th {
+    padding: 5px 8px; text-align: left; font-size: 10px;
+    color: var(--muted); font-weight: 700; letter-spacing: 0.8px;
+    text-transform: uppercase; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: var(--bg);
+  }
+  .csv-table td {
+    padding: 5px 8px; border-bottom: 1px solid rgba(226,232,240,0.7);
+    font-family: 'DM Mono', monospace; white-space: nowrap;
+    max-width: 140px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .csv-import-btn {
+    width: 100%; margin-top: 12px; padding: 10px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 700; font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff; border: none; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .csv-import-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .csv-template-link {
+    font-size: 11px; color: var(--accent); text-decoration: underline;
+    cursor: pointer; display: block; margin-top: 8px; text-align: center;
+  }
+
+  /* ── ACTIVITY FEED ── */
+  .feed-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    margin-bottom: 8px; animation: slideIn 0.25s ease;
+    font-size: 12px;
+  }
+  @keyframes slideIn { from { opacity:0; transform: translateX(-8px); } to { opacity:1; transform: translateX(0); } }
+  .feed-badge {
+    padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .feed-masuk { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .feed-keluar { background: rgba(167,139,250,0.15); color: var(--purple); }
+  .feed-csv { background: rgba(6,182,212,0.15); color: var(--accent2); }
+  .feed-content { flex: 1; }
+  .feed-perihal { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .feed-meta { font-size: 10px; color: var(--muted); font-family: 'DM Mono'; }
+  .feed-time { font-size: 10px; color: var(--muted); font-family: 'DM Mono'; white-space: nowrap; }
+  .feed-empty { text-align: center; padding: 24px; color: var(--muted); font-size: 12px; }
+
+  /* ── TOAST ── */
+  #toast-container {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    max-width: 340px;
+  }
+  .toast {
+    padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 10px; min-width: 260px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    animation: toastIn 0.25s ease;
+    pointer-events: auto;
+  }
+  @keyframes toastIn { from { opacity:0; transform: translateY(16px) scale(0.97); } to { opacity:1; transform: translateY(0) scale(1); } }
+  .toast-success { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: var(--green); }
+  .toast-error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: var(--red); }
+  .toast-info { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: var(--accent); }
+
+  /* ── REALTIME PULSE ── */
+  .live-dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); margin-right: 6px;
+    box-shadow: 0 0 0 0 rgba(22,163,74,0.5);
+    animation: pulse-ring 1.8s infinite;
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.5); }
+    70% { box-shadow: 0 0 0 6px rgba(22,163,74,0); }
+    100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); }
+  }
+
+  /* ── GLOBAL SEARCH MODAL ── */
+  .gs-tab {
+    padding: 8px 16px; font-size: 12px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif; border: none; background: none;
+    color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .gs-tab:hover { color: var(--text); }
+  .gs-tab-active { color: var(--accent); border-bottom-color: var(--accent); }
+  .gs-result-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 12px; border-radius: 8px; cursor: pointer;
+    transition: background 0.1s; user-select: none;
+  }
+  .gs-result-item:hover, .gs-result-item.gs-focused { background: rgba(37,99,235,0.07); }
+  .gs-result-badge {
+    padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700;
+    flex-shrink: 0; margin-top: 2px; font-family: 'DM Mono', monospace;
+  }
+  .gs-badge-masuk  { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .gs-badge-keluar { background: rgba(124,58,237,0.15); color: var(--purple); }
+  .gs-result-no { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .gs-result-perihal { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; line-height: 1.3; }
+  .gs-result-meta { font-size: 11px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+  .gs-section-label {
+    font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: 1.5px;
+    text-transform: uppercase; padding: 10px 12px 4px;
+  }
+  .gs-empty { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 13px; }
+  mark.gs-hl { background: rgba(37,99,235,0.18); color: var(--accent); border-radius: 2px; padding: 0 1px; }
+  /* Focus search input wrap */
+  #tbl-search-masuk-wrap:focus-within, #tbl-search-keluar-wrap:focus-within {
+    border-color: var(--accent);
+  }
+
+  .stat-value { transition: color 0.3s; }
+  .stat-value.updated { animation: flashUpdate 0.6s ease; }
+  @keyframes flashUpdate {
+    0% { opacity: 1; } 30% { opacity: 0.3; color: var(--green); } 100% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <div class="brand-icon" style="background:linear-gradient(135deg,#1d4ed8,#0891b2);border-radius:6px;width:38px;height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
+          <div style="font-size:11px;font-weight:900;color:#fff;letter-spacing:1px;line-height:1">KAI</div>
+          <div style="font-size:7px;color:rgba(255,255,255,0.8);font-weight:600;letter-spacing:0.5px;line-height:1">ZSD</div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title" style="font-size:12px;color:var(--text)">DOCUMENT</div>
+          <div style="font-size:9px;color:var(--muted);font-weight:600;letter-spacing:0.3px">MANAGEMENT</div>
+          <div style="font-size:9px;color:var(--muted);font-weight:600;letter-spacing:0.3px">DASHBOARD</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">HALAMAN</div>
+
+      <div class="nav-item active" onclick="showPage('profile',this)" id="nav-profile">
+        <span class="nav-num">01</span>
+        <span class="nav-icon">🏛️</span>
+        <span style="flex:1">Profile &amp; Identitas</span>
+      </div>
+      <div style="padding:0 10px 4px 18px">
+        <div style="font-size:10px;color:var(--muted);line-height:1.5">Unit ZSD · Sistem &amp; Alur Kerja</div>
+      </div>
+
+      <div class="nav-item" onclick="showPage('masuk',this)" id="nav-masuk" style="margin-top:4px">
+        <span class="nav-num">02</span>
+        <span class="nav-icon">📥</span>
+        <span style="flex:1">Dokumen Masuk</span>
+        <span class="nav-badge" id="nav-badge-masuk">15,838</span>
+      </div>
+      <div style="padding:0 10px 4px 18px">
+        <div style="font-size:10px;color:var(--muted);line-height:1.5">Distribusi · Status · Filter</div>
+      </div>
+
+      <div class="nav-item" onclick="showPage('keluar',this)" id="nav-keluar" style="margin-top:4px">
+        <span class="nav-num">03</span>
+        <span class="nav-icon">📤</span>
+        <span style="flex:1">Dokumen Keluar</span>
+        <span class="nav-badge" id="nav-badge-keluar" style="background:rgba(124,58,237,0.15);color:var(--purple)">14,212</span>
+      </div>
+      <div style="padding:0 10px 4px 18px">
+        <div style="font-size:10px;color:var(--muted);line-height:1.5">Distribusi · Status · Filter</div>
+      </div>
+
+      <div class="nav-item" onclick="showPage('arsip',this)" id="nav-arsip" style="margin-top:4px">
+        <span class="nav-num">04</span>
+        <span class="nav-icon">🗄️</span>
+        <span style="flex:1">Lokasi Arsip</span>
+      </div>
+      <div style="padding:0 10px 4px 18px">
+        <div style="font-size:10px;color:var(--muted);line-height:1.5">Peta Lemari · Kapasitas</div>
+      </div>
+
+      <div class="nav-item" onclick="showPage('input',this)" id="nav-input" style="margin-top:4px">
+        <span class="nav-num">05</span>
+        <span class="nav-icon">✏️</span>
+        <span style="flex:1">Input Data</span>
+      </div>
+      <div style="padding:0 10px 4px 18px">
+        <div style="font-size:10px;color:var(--muted);line-height:1.5">Manual · Upload CSV</div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <strong>Admin ZSD</strong>
+      <span class="live-dot"></span><span style="font-size:10px;color:var(--green)">Live</span>
+      <div style="margin-top:6px;font-size:10px;color:var(--muted)">Data: Jan – Mei 2024</div>
+      <div style="margin-top:3px;font-size:10px;color:var(--muted)">5 halaman aktif</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main" style="position:relative">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div style="flex:1">
+        <div class="topbar-title" id="pageTitle">Profile & Identitas Unit ZSD</div>
+        <div class="topbar-sub" id="pageSubTitle" style="font-size:11px;color:var(--muted);margin-top:1px">PT Kereta Api Indonesia (Persero) — Pengelolaan Dokumen &amp; Arsip</div>
+      </div>
+      <!-- GLOBAL SEARCH BOX -->
+      <div class="search-box" id="global-search-box" style="width:260px;cursor:text;position:relative" onclick="openGlobalSearch()">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="global-search-input" placeholder="Cari dokumen… (Ctrl+K)" readonly style="cursor:pointer" />
+        <kbd style="font-size:10px;color:var(--muted);background:var(--border);border-radius:4px;padding:1px 5px;font-family:'DM Mono',monospace;white-space:nowrap">Ctrl K</kbd>
+      </div>
+      <!-- Date range picker -->
+      <div style="display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--muted);">
+        <span style="font-weight:600;color:var(--text)">01 Jan – 31 Mei 2024</span>
+        <span>📅</span>
+      </div>
+      <!-- Unit dropdown -->
+      <div style="display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;min-width:130px">
+        <span style="flex:1;color:var(--text);font-weight:500">Semua Unit</span>
+        <span style="color:var(--muted);font-size:10px">▼</span>
+      </div>
+      <!-- Notif -->
+      <div class="notif-btn" title="1.142 dokumen overdue">
+        🔔 <div class="notif-dot"></div>
+      </div>
+      <!-- User avatar -->
+      <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;">👤</div>
+    </div>
+
+    <!-- GLOBAL SEARCH MODAL (Power BI compatible: absolute inside relative wrapper) -->
+    <div id="global-search-overlay" style="display:none;position:absolute;inset:0;z-index:9000;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px)" onclick="closeGlobalSearch(event)">
+      <div id="global-search-modal" style="position:sticky;top:70px;left:50%;transform:translateX(-50%);width:640px;max-width:94vw;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,0.2);overflow:hidden;margin:80px auto 0;max-height:520px;display:flex;flex-direction:column">
+        <!-- Input row -->
+        <div style="display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border)">
+          <span style="font-size:16px;color:var(--muted)">🔍</span>
+          <input id="gs-input" type="text" placeholder="Cari nomor dokumen, perihal, unit, kategori…"
+            oninput="runGlobalSearch(this.value)"
+            onkeydown="gsKeyNav(event)"
+            style="flex:1;border:none;outline:none;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:none" autofocus />
+          <div id="gs-count" style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap"></div>
+          <kbd onclick="closeGlobalSearch()" style="cursor:pointer;font-size:11px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-family:'DM Mono',monospace">Esc</kbd>
+        </div>
+        <!-- Tabs -->
+        <div id="gs-tabs" style="display:flex;gap:0;border-bottom:1px solid var(--border)">
+          <button onclick="setGsTab('all')"   id="gs-tab-all"   class="gs-tab gs-tab-active">Semua</button>
+          <button onclick="setGsTab('masuk')" id="gs-tab-masuk" class="gs-tab">📥 Masuk</button>
+          <button onclick="setGsTab('keluar')"id="gs-tab-keluar"class="gs-tab">📤 Keluar</button>
+        </div>
+        <!-- Results -->
+        <div id="gs-results" style="max-height:400px;overflow-y:auto;padding:8px"></div>
+        <!-- Footer -->
+        <div style="padding:8px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:14px;background:var(--surface2)">
+          <span style="font-size:10px;color:var(--muted)">↑↓ Navigasi &nbsp; Enter Buka &nbsp; Esc Tutup</span>
+          <span style="font-size:10px;color:var(--muted);margin-left:auto">Ctrl+K untuk buka search kapan saja</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE CONTENT -->
+    <div class="page-content">
+
+
+      <!-- ═══════════════════════════════════════ PAGE 1: PROFILE & IDENTITAS UNIT ZSD -->
+      <div class="page active" id="page-profile">
+
+        <!-- Page label -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <span style="background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:6px;letter-spacing:0.5px">HALAMAN 1</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:500">Profile & Identitas Unit ZSD &nbsp;·&nbsp; Sistem & Alur Kerja</span>
+        </div>
+
+        <div class="profile-hero">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between">
+            <div>
+              <div class="profile-hero-title">🚂 PT Kereta Api Indonesia (Persero)</div>
+              <div class="profile-hero-sub">Unit ZSD — Zona Sub Divisi Pengelolaan Dokumen &amp; Arsip</div>
+              <div class="profile-tags">
+                <span class="profile-tag tag-blue">ISO 9001:2015</span>
+                <span class="profile-tag tag-cyan">Sistem E-Arsip</span>
+                <span class="profile-tag tag-green">38,726 Dokumen Aktif</span>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted)">Update terakhir</div>
+              <div style="font-size:13px;font-weight:600;font-family:'DM Mono',monospace">Mei 2024</div>
+              <div style="font-size:10px;color:var(--green);margin-top:4px">● Sistem Aktif</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Identitas Unit -->
+        <div class="section-title">Identitas Unit</div>
+        <div class="grid-2" style="margin-bottom:14px">
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Data Organisasi</div><div class="card-sub">Informasi formal unit ZSD</div></div></div>
+            <div class="info-grid">
+              <div class="info-item"><div class="info-item-label">Nama Unit</div><div class="info-item-value" style="font-size:12px">Unit ZSD — Zona Sub Divisi</div></div>
+              <div class="info-item"><div class="info-item-label">Induk Organisasi</div><div class="info-item-value" style="font-size:12px">PT KAI (Persero)</div></div>
+              <div class="info-item"><div class="info-item-label">Fungsi Utama</div><div class="info-item-value" style="font-size:12px">Pengelolaan Dokumen &amp; Arsip</div></div>
+              <div class="info-item"><div class="info-item-label">Standar</div><div class="info-item-value" style="font-size:12px">ISO 9001:2015</div></div>
+              <div class="info-item"><div class="info-item-label">Sistem Digitalisasi</div><div class="info-item-value" style="color:var(--green)">Aktif (E-Arsip)</div></div>
+              <div class="info-item"><div class="info-item-label">Periode Data</div><div class="info-item-value" style="color:var(--accent)">Jan – Mei 2024</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Statistik Unit</div><div class="card-sub">Ringkasan kinerja pengelolaan</div></div></div>
+            <div class="info-grid">
+              <div class="info-item"><div class="info-item-label">Unit Terbanyak</div><div class="info-item-value" style="font-size:12px">Satuan Audit</div></div>
+              <div class="info-item"><div class="info-item-label">Kategori Utama</div><div class="info-item-value" style="font-size:12px">Kontrak</div></div>
+              <div class="info-item"><div class="info-item-label">% Digital</div><div class="info-item-value" style="color:var(--green)">99.4%</div></div>
+              <div class="info-item"><div class="info-item-label">Avg Lead Time</div><div class="info-item-value" style="color:var(--amber)">2.84 hari</div></div>
+              <div class="info-item"><div class="info-item-label">Overdue</div><div class="info-item-value" style="color:var(--red)">1,936</div></div>
+              <div class="info-item"><div class="info-item-label">Dipinjam</div><div class="info-item-value" style="color:var(--accent2)">3,872</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row" style="margin-bottom:16px">
+          <div class="stat-card">
+            <div class="stat-icon">📄</div>
+            <div class="stat-label">Total Dokumen</div>
+            <div class="stat-value blue" id="stat-total">38,726</div>
+            <div class="stat-meta">Jan – Mei 2024</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📥</div>
+            <div class="stat-label">Dok. Masuk</div>
+            <div class="stat-value" style="color:var(--accent2)" id="stat-masuk">15,838</div>
+            <div class="stat-meta"><span class="stat-change up">+8.9%</span> vs periode lalu</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📤</div>
+            <div class="stat-label">Dok. Keluar</div>
+            <div class="stat-value purple" id="stat-keluar">14,212</div>
+            <div class="stat-meta"><span class="stat-change up">+5.2%</span> vs periode lalu</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-label">Internal</div>
+            <div class="stat-value green" id="stat-internal">8,676</div>
+            <div class="stat-meta"><span class="stat-change up">+3.1%</span> vs periode lalu</div>
+          </div>
+        </div>
+
+        <div class="section-title">Sistem &amp; Alur Kerja</div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-header">
+            <div><div class="card-title">Alur Pengelolaan Dokumen</div><div class="card-sub">SOP Standar Unit ZSD</div></div>
+          </div>
+          <div class="workflow-steps">
+            <div class="wf-step">
+              <div class="wf-icon active">📨</div>
+              <div class="wf-label">Penerimaan<br>Dokumen</div>
+            </div>
+            <div class="wf-arrow"></div>
+            <div class="wf-step">
+              <div class="wf-icon active">🔍</div>
+              <div class="wf-label">Verifikasi &<br>Klasifikasi</div>
+            </div>
+            <div class="wf-arrow"></div>
+            <div class="wf-step">
+              <div class="wf-icon active">📝</div>
+              <div class="wf-label">Input &<br>Registrasi</div>
+            </div>
+            <div class="wf-arrow"></div>
+            <div class="wf-step">
+              <div class="wf-icon active">🗂️</div>
+              <div class="wf-label">Pengarsipan<br>Fisik</div>
+            </div>
+            <div class="wf-arrow"></div>
+            <div class="wf-step">
+              <div class="wf-icon active">💻</div>
+              <div class="wf-label">Digitalisasi<br>Dokumen</div>
+            </div>
+            <div class="wf-arrow"></div>
+            <div class="wf-step">
+              <div class="wf-icon active">📊</div>
+              <div class="wf-label">Monitoring &<br>Pelaporan</div>
+            </div>
+            <div class="wf-arrow"></div>
+            <div class="wf-step">
+              <div class="wf-icon">♻️</div>
+              <div class="wf-label">Retensi &<br>Disposal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Distribusi per Kategori</div><div class="card-sub">Semua dokumen 2024</div></div>
+              <span class="card-badge badge-blue">9 kategori</span>
+            </div>
+            <div class="bar-chart" id="bar-kategori-profile"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Status Arsip</div><div class="card-sub">Distribusi saat ini</div></div>
+            </div>
+            <div class="pie-wrap">
+              <svg class="pie-svg" width="120" height="120" id="pie-status-profile" viewBox="0 0 120 120"></svg>
+              <div class="pie-legend" id="legend-status-profile"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Tren Bulanan</div><div class="card-sub">Masuk / Keluar / Internal</div></div>
+            </div>
+            <svg id="line-chart-profile" width="100%" height="120" viewBox="0 0 440 120" preserveAspectRatio="none"></svg>
+            <div style="display:flex;gap:14px;margin-top:8px">
+              <div class="arah-indicator"><div class="ind-dot" style="background:var(--accent)"></div><span style="font-size:11px;color:var(--muted)">Masuk</span></div>
+              <div class="arah-indicator"><div class="ind-dot" style="background:var(--purple)"></div><span style="font-size:11px;color:var(--muted)">Keluar</span></div>
+              <div class="arah-indicator"><div class="ind-dot" style="background:var(--accent2)"></div><span style="font-size:11px;color:var(--muted)">Internal</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Info Unit</div><div class="card-sub">10 unit penghasil dokumen</div></div>
+            </div>
+            <div class="info-grid">
+              <div class="info-item"><div class="info-item-label">Unit Terbanyak</div><div class="info-item-value" style="font-size:12px">Satuan Audit</div></div>
+              <div class="info-item"><div class="info-item-label">Kategori Utama</div><div class="info-item-value" style="font-size:12px">Kontrak</div></div>
+              <div class="info-item"><div class="info-item-label">% Digital</div><div class="info-item-value" style="color:var(--green)">99.4%</div></div>
+              <div class="info-item"><div class="info-item-label">Avg Lead Time</div><div class="info-item-value" style="color:var(--amber)">2.84 hari</div></div>
+              <div class="info-item"><div class="info-item-label">Overdue</div><div class="info-item-value" style="color:var(--red)">1,936</div></div>
+              <div class="info-item"><div class="info-item-label">Dipinjam</div><div class="info-item-value" style="color:var(--accent2)">3,872</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════ PAGE 2: DOKUMEN MASUK -->
+      <div class="page" id="page-masuk">
+        <!-- Page label -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <span style="background:var(--accent2);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:6px;letter-spacing:0.5px">HALAMAN 2</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:500">Dokumen Masuk &nbsp;·&nbsp; Total distribusi · Jenis · Status · Peminjaman</span>
+        </div>
+        <!-- Filter Panel: Masuk -->
+        <div class="filter-panel" id="filter-panel-masuk">
+          <!-- Row 1: Periode -->
+          <div class="filter-row filter-row-periode">
+            <span class="filter-row-label">PERIODE</span>
+            <select class="filter-select" id="filter-masuk-tahun" onchange="filterMasuk(); syncBulanState('masuk')">
+              <option value="">Semua Tahun</option>
+              <option value="2024">2024</option>
+            </select>
+            <select class="filter-select" id="filter-masuk-bulan" onchange="filterMasuk()">
+              <option value="">Semua Bulan</option>
+              <option value="01">Januari</option><option value="02">Februari</option>
+              <option value="03">Maret</option><option value="04">April</option>
+              <option value="05">Mei</option><option value="06">Juni</option>
+              <option value="07">Juli</option><option value="08">Agustus</option>
+              <option value="09">September</option><option value="10">Oktober</option>
+              <option value="11">November</option><option value="12">Desember</option>
+            </select>
+            <div class="filter-sep"></div>
+            <div class="filter-date-wrap">
+              <span class="filter-date-lbl">Dari</span>
+              <input type="date" class="filter-date-input" id="filter-masuk-dari" onchange="filterMasuk()">
+            </div>
+            <div class="filter-date-wrap">
+              <span class="filter-date-lbl">s/d</span>
+              <input type="date" class="filter-date-input" id="filter-masuk-sampai" onchange="filterMasuk()">
+            </div>
+            <div id="filter-masuk-chips" class="filter-active-chips"></div>
+          </div>
+          <!-- Row 2: Atribut -->
+          <div class="filter-row filter-row-atribut">
+            <span class="filter-row-label">ATRIBUT</span>
+            <select class="filter-select" id="filter-masuk-kat" onchange="filterMasuk()">
+              <option value="">Semua Kategori</option>
+              <option>Kontrak</option><option>Surat Menyurat</option>
+              <option>Lainnya</option><option>Dokumen Teknis</option>
+              <option>Laporan</option><option>Legal</option>
+              <option>Produk Hukum</option><option>Buku</option><option>Penghargaan</option>
+            </select>
+            <select class="filter-select" id="filter-masuk-status" onchange="filterMasuk()">
+              <option value="">Semua Status</option>
+              <option>Arsip Aktif</option><option>Arsip Inaktif</option>
+              <option>Dipinjam</option><option>Overdue</option>
+            </select>
+            <select class="filter-select" id="filter-masuk-unit" onchange="filterMasuk()">
+              <option value="">Semua Unit</option>
+              <option>Satuan Audit</option><option>Direktorat SDM</option>
+              <option>Direktorat Aset</option><option>Direktorat Komersial</option>
+              <option>Divisi IT</option><option>Direktorat Keuangan</option>
+              <option>Divisi Pengadaan</option><option>Direktorat Operasi</option>
+              <option>Divisi Hukum</option><option>Divisi K3</option>
+            </select>
+          </div>
+          <!-- Row 3: Search -->
+          <div class="filter-row" style="border-top:1px solid var(--border);padding:8px 14px">
+            <span class="filter-row-label">CARI</span>
+            <div style="flex:1;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 12px;transition:border-color 0.15s" id="tbl-search-masuk-wrap">
+              <span style="color:var(--muted);font-size:13px">🔍</span>
+              <input type="text" id="tbl-search-masuk" placeholder="Cari nomor, perihal, unit, kategori…"
+                oninput="filterMasuk()"
+                style="flex:1;border:none;outline:none;background:none;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text)" />
+              <span id="tbl-search-masuk-clear" onclick="clearTblSearch('masuk')" style="display:none;cursor:pointer;color:var(--muted);font-size:12px;padding:0 2px" title="Hapus pencarian">✕</span>
+            </div>
+          </div>
+          <!-- Row 4: Result bar -->
+          <div class="filter-result-row">
+            <span class="filter-result-count" id="masuk-count">15,838</span>
+            <span class="filter-result-desc" id="masuk-filter-desc">dokumen masuk — semua periode &amp; kategori</span>
+            <button class="btn-filter-reset" onclick="resetFilterMasuk()">✕ Reset Filter</button>
+          </div>
+        </div>
+
+        <!-- Summary cards -->
+        <div class="doc-summary-row">
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">📥</div>
+            <div class="doc-sum-val blue" id="sum-masuk-total">15,838</div>
+            <div class="doc-sum-label">Total Masuk</div>
+          </div>
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">✅</div>
+            <div class="doc-sum-val green" id="sum-masuk-aktif">10,331</div>
+            <div class="doc-sum-label">Arsip Aktif</div>
+          </div>
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">📦</div>
+            <div class="doc-sum-val" style="color:var(--muted)" id="sum-masuk-inaktif">3,159</div>
+            <div class="doc-sum-label">Arsip Inaktif</div>
+          </div>
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">📋</div>
+            <div class="doc-sum-val" style="color:var(--accent2)" id="sum-masuk-pinjam">1,562</div>
+            <div class="doc-sum-label">Dipinjam</div>
+          </div>
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">⚠️</div>
+            <div class="doc-sum-val red" id="sum-masuk-overdue">786</div>
+            <div class="doc-sum-label">Overdue</div>
+          </div>
+        </div>
+
+        <!-- Charts row 1 -->
+        <div class="two-col-charts">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Tren Bulanan — Dokumen Masuk</div><div class="card-sub">Jan – Mei 2024</div></div>
+              <span class="card-badge badge-blue">Total: 15,838</span>
+            </div>
+            <svg id="trend-masuk" width="100%" height="130" viewBox="0 0 500 130" preserveAspectRatio="none"></svg>
+            <div id="masuk-bulan-labels" style="display:flex;justify-content:space-around;margin-top:4px"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Status Dokumen</div></div>
+            </div>
+            <svg id="donut-masuk" width="130" height="130" viewBox="0 0 130 130" style="display:block;margin:0 auto"></svg>
+            <div id="donut-masuk-legend" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;justify-content:center"></div>
+          </div>
+        </div>
+
+        <!-- Charts row 2 -->
+        <div class="three-col">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Per Kategori</div><div class="card-sub">Dokumen masuk</div></div>
+            </div>
+            <div class="bar-chart" id="bar-masuk-kat"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Per Unit</div><div class="card-sub">Top pengirim</div></div>
+            </div>
+            <div class="bar-chart" id="bar-masuk-unit"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Aktivitas Pencarian</div><div class="card-sub">Kata kunci terpopuler</div></div>
+            </div>
+            <div class="search-activity" id="search-masuk"></div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Daftar Dokumen Masuk</div><div class="card-sub" id="tbl-masuk-sub">Menampilkan 10 dari 15,838 dokumen</div></div>
+            <div style="display:flex;gap:8px">
+              <button class="topbar-btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="prevPage('masuk')">← Prev</button>
+              <span style="font-size:11px;color:var(--muted);line-height:28px" id="page-masuk-info">Hal 1/1584</span>
+              <button class="topbar-btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="nextPage('masuk')">Next →</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+          <table class="data-table" id="tbl-masuk">
+            <thead>
+              <tr>
+                <th>No. Dokumen</th>
+                <th>Perihal</th>
+                <th>Kategori</th>
+                <th>Unit</th>
+                <th>Tgl Masuk</th>
+                <th>Status</th>
+                <th>Lead Time</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-masuk"></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════ PAGE 3: DOKUMEN KELUAR -->
+      <div class="page" id="page-keluar">
+        <!-- Page label -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <span style="background:var(--purple);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:6px;letter-spacing:0.5px">HALAMAN 3</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:500">Dokumen Keluar &nbsp;·&nbsp; Total distribusi · Jenis · Status · Peminjaman</span>
+        </div>
+        <!-- Filter Panel: Keluar -->
+        <div class="filter-panel" id="filter-panel-keluar">
+          <!-- Row 1: Periode -->
+          <div class="filter-row filter-row-periode">
+            <span class="filter-row-label">PERIODE</span>
+            <select class="filter-select" id="filter-keluar-tahun" onchange="filterKeluar(); syncBulanState('keluar')">
+              <option value="">Semua Tahun</option>
+              <option value="2024">2024</option>
+            </select>
+            <select class="filter-select" id="filter-keluar-bulan" onchange="filterKeluar()">
+              <option value="">Semua Bulan</option>
+              <option value="01">Januari</option><option value="02">Februari</option>
+              <option value="03">Maret</option><option value="04">April</option>
+              <option value="05">Mei</option><option value="06">Juni</option>
+              <option value="07">Juli</option><option value="08">Agustus</option>
+              <option value="09">September</option><option value="10">Oktober</option>
+              <option value="11">November</option><option value="12">Desember</option>
+            </select>
+            <div class="filter-sep"></div>
+            <div class="filter-date-wrap">
+              <span class="filter-date-lbl">Dari</span>
+              <input type="date" class="filter-date-input" id="filter-keluar-dari" onchange="filterKeluar()">
+            </div>
+            <div class="filter-date-wrap">
+              <span class="filter-date-lbl">s/d</span>
+              <input type="date" class="filter-date-input" id="filter-keluar-sampai" onchange="filterKeluar()">
+            </div>
+            <div id="filter-keluar-chips" class="filter-active-chips"></div>
+          </div>
+          <!-- Row 2: Atribut -->
+          <div class="filter-row filter-row-atribut">
+            <span class="filter-row-label">ATRIBUT</span>
+            <select class="filter-select" id="filter-keluar-kat" onchange="filterKeluar()">
+              <option value="">Semua Kategori</option>
+              <option>Kontrak</option><option>Surat Menyurat</option><option>Lainnya</option>
+              <option>Dokumen Teknis</option><option>Laporan</option><option>Legal</option>
+              <option>Produk Hukum</option><option>Buku</option><option>Penghargaan</option>
+            </select>
+            <select class="filter-select" id="filter-keluar-status" onchange="filterKeluar()">
+              <option value="">Semua Status</option>
+              <option>Arsip Aktif</option><option>Arsip Inaktif</option>
+              <option>Dipinjam</option><option>Overdue</option>
+            </select>
+            <select class="filter-select" id="filter-keluar-unit" onchange="filterKeluar()">
+              <option value="">Semua Unit</option>
+              <option>Satuan Audit</option><option>Direktorat SDM</option>
+              <option>Direktorat Aset</option><option>Direktorat Komersial</option>
+              <option>Divisi IT</option><option>Direktorat Keuangan</option>
+              <option>Divisi Pengadaan</option><option>Direktorat Operasi</option>
+              <option>Divisi Hukum</option><option>Divisi K3</option>
+            </select>
+          </div>
+          <!-- Row 3: Search -->
+          <div class="filter-row" style="border-top:1px solid var(--border);padding:8px 14px">
+            <span class="filter-row-label">CARI</span>
+            <div style="flex:1;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 12px;transition:border-color 0.15s" id="tbl-search-keluar-wrap">
+              <span style="color:var(--muted);font-size:13px">🔍</span>
+              <input type="text" id="tbl-search-keluar" placeholder="Cari nomor, perihal, unit, kategori…"
+                oninput="filterKeluar()"
+                style="flex:1;border:none;outline:none;background:none;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text)" />
+              <span id="tbl-search-keluar-clear" onclick="clearTblSearch('keluar')" style="display:none;cursor:pointer;color:var(--muted);font-size:12px;padding:0 2px" title="Hapus pencarian">✕</span>
+            </div>
+          </div>
+          <!-- Row 4: Result bar -->
+          <div class="filter-result-row">
+            <span class="filter-result-count" id="keluar-count">14,212</span>
+            <span class="filter-result-desc" id="keluar-filter-desc">dokumen keluar — semua periode &amp; kategori</span>
+            <button class="btn-filter-reset" onclick="resetFilterKeluar()">✕ Reset Filter</button>
+          </div>
+        </div>
+
+        <div class="doc-summary-row">
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">📤</div>
+            <div class="doc-sum-val purple" id="sum-keluar-total">14,212</div>
+            <div class="doc-sum-label">Total Keluar</div>
+          </div>
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">✅</div>
+            <div class="doc-sum-val green" id="sum-keluar-aktif">9,173</div>
+            <div class="doc-sum-label">Arsip Aktif</div>
+          </div>
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">📦</div>
+            <div class="doc-sum-val" style="color:var(--muted)" id="sum-keluar-inaktif">2,858</div>
+            <div class="doc-sum-label">Arsip Inaktif</div>
+          </div>
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">📋</div>
+            <div class="doc-sum-val" style="color:var(--accent2)" id="sum-keluar-pinjam">1,476</div>
+            <div class="doc-sum-label">Dipinjam</div>
+          </div>
+          <div class="doc-sum-card">
+            <div class="doc-sum-icon">⚠️</div>
+            <div class="doc-sum-val red" id="sum-keluar-overdue">705</div>
+            <div class="doc-sum-label">Overdue</div>
+          </div>
+        </div>
+
+        <div class="two-col-charts">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Tren Bulanan — Dokumen Keluar</div><div class="card-sub">Jan – Mei 2024</div></div>
+              <span class="card-badge" style="background:rgba(167,139,250,0.12);color:var(--purple)">Total: 14,212</span>
+            </div>
+            <svg id="trend-keluar" width="100%" height="130" viewBox="0 0 500 130" preserveAspectRatio="none"></svg>
+            <div style="display:flex;justify-content:space-around;margin-top:4px">
+              <span style="font-size:10px;color:var(--muted)">Jan</span><span style="font-size:10px;color:var(--muted)">Feb</span>
+              <span style="font-size:10px;color:var(--muted)">Mar</span><span style="font-size:10px;color:var(--muted)">Apr</span>
+              <span style="font-size:10px;color:var(--muted)">Mei</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Status Dokumen</div></div></div>
+            <svg id="donut-keluar" width="130" height="130" viewBox="0 0 130 130" style="display:block;margin:0 auto"></svg>
+            <div id="donut-keluar-legend" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;justify-content:center"></div>
+          </div>
+        </div>
+
+        <div class="three-col">
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Per Kategori</div><div class="card-sub">Dokumen keluar</div></div></div>
+            <div class="bar-chart" id="bar-keluar-kat"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Per Unit</div><div class="card-sub">Top penerima</div></div></div>
+            <div class="bar-chart" id="bar-keluar-unit"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Lead Time Rata-rata</div><div class="card-sub">per bulan (hari)</div></div></div>
+            <div id="leadtime-chart"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Daftar Dokumen Keluar</div><div class="card-sub" id="tbl-keluar-sub">Menampilkan 10 dari 14,212 dokumen</div></div>
+            <div style="display:flex;gap:8px">
+              <button class="topbar-btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="prevPage('keluar')">← Prev</button>
+              <span style="font-size:11px;color:var(--muted);line-height:28px" id="page-keluar-info">Hal 1/1422</span>
+              <button class="topbar-btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="nextPage('keluar')">Next →</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+          <table class="data-table" id="tbl-keluar">
+            <thead>
+              <tr>
+                <th>No. Dokumen</th>
+                <th>Perihal</th>
+                <th>Kategori</th>
+                <th>Unit</th>
+                <th>Tgl Keluar</th>
+                <th>Status</th>
+                <th>Lead Time</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-keluar"></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════ PAGE 4: LOKASI ARSIP -->
+      <div class="page" id="page-arsip">
+        <!-- Page label -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <span style="background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:6px;letter-spacing:0.5px">HALAMAN 4</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:500">Lokasi Arsip &nbsp;·&nbsp; Peta Lemari · Kapasitas · Detail Ruangan</span>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon">🗄️</div>
+            <div class="stat-label">Total Lemari</div>
+            <div class="stat-value blue">20</div>
+            <div class="stat-meta">4 lantai gedung</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-label">Kapasitas Terpakai</div>
+            <div class="stat-value amber">73.5%</div>
+            <div class="stat-meta">14,700 dari 20,000 slot</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🔴</div>
+            <div class="stat-label">Lemari Penuh (>90%)</div>
+            <div class="stat-value red">4</div>
+            <div class="stat-meta">Perlu perhatian segera</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🟢</div>
+            <div class="stat-label">Kapasitas Tersedia</div>
+            <div class="stat-value green">5,300</div>
+            <div class="stat-meta">Slot masih kosong</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Peta Lemari Arsip</div><div class="card-sub">4 lantai — 20 lemari</div></div>
+              <span class="card-badge badge-amber">⚠ 4 hampir penuh</span>
+            </div>
+            <div id="arsip-lokasi-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Kapasitas Overview</div></div></div>
+            <svg id="arsip-bar" width="100%" height="320" viewBox="0 0 200 320" preserveAspectRatio="xMinYMin meet"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Daftar Lemari Arsip — Detail</div></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--red)"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block"></span>>90% penuh</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--amber)"><span style="width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block"></span>70–90%</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--green)"><span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block"></span><70%</span>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+          <table class="data-table" id="tbl-lemari">
+            <thead>
+              <tr>
+                <th>Kode Lemari</th>
+                <th>Lantai</th>
+                <th>Ruangan</th>
+                <th>Kapasitas Maks</th>
+                <th>Terisi</th>
+                <th>% Terpakai</th>
+                <th>Kategori Utama</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-lemari"></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════ PAGE 5: INPUT DATA -->
+      <div class="page" id="page-input">
+
+        <!-- HEADER STATS (live counters) -->
+        <div class="stats-row" style="margin-bottom:20px">
+          <div class="stat-card">
+            <div class="stat-icon">➕</div>
+            <div class="stat-label">Ditambahkan Sesi Ini</div>
+            <div class="stat-value green" id="inp-stat-added">0</div>
+            <div class="stat-meta">dokumen baru</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📥</div>
+            <div class="stat-label">Masuk Ditambahkan</div>
+            <div class="stat-value" style="color:var(--accent2)" id="inp-stat-masuk">0</div>
+            <div class="stat-meta">via form / CSV</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📤</div>
+            <div class="stat-label">Keluar Ditambahkan</div>
+            <div class="stat-value purple" id="inp-stat-keluar">0</div>
+            <div class="stat-meta">via form / CSV</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📂</div>
+            <div class="stat-label">Import CSV</div>
+            <div class="stat-value amber" id="inp-stat-csv">0</div>
+            <div class="stat-meta">baris diimport</div>
+          </div>
+        </div>
+
+        <div class="input-page-grid">
+
+          <!-- LEFT: MANUAL FORM -->
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="form-section-title">📝 Input Manual Dokumen</div>
+
+              <!-- JENIS TOGGLE -->
+              <div class="form-group" style="margin-bottom:14px">
+                <div class="form-label">Jenis Dokumen *</div>
+                <div class="jenis-toggle">
+                  <button class="jenis-btn sel-masuk" id="btn-masuk" onclick="setJenis('masuk')">📥 Dokumen Masuk</button>
+                  <button class="jenis-btn" id="btn-keluar" onclick="setJenis('keluar')">📤 Dokumen Keluar</button>
+                </div>
+                <input type="hidden" id="inp-jenis" value="masuk">
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group form-full">
+                  <div class="form-label">Nomor Dokumen *</div>
+                  <input class="form-input" id="inp-no" placeholder="Cth: KTR/2024/00001" autocomplete="off">
+                </div>
+                <div class="form-group form-full">
+                  <div class="form-label">Perihal / Judul Dokumen *</div>
+                  <input class="form-input" id="inp-perihal" placeholder="Masukkan perihal dokumen…" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <div class="form-label">Kategori *</div>
+                  <select class="form-input" id="inp-kat">
+                    <option value="">— Pilih Kategori —</option>
+                    <option>Kontrak</option>
+                    <option>Surat Menyurat</option>
+                    <option>Dokumen Teknis</option>
+                    <option>Laporan</option>
+                    <option>Legal</option>
+                    <option>Lainnya</option>
+                    <option>Produk Hukum</option>
+                    <option>Buku</option>
+                    <option>Penghargaan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <div class="form-label">Unit / Divisi *</div>
+                  <select class="form-input" id="inp-unit">
+                    <option value="">— Pilih Unit —</option>
+                    <option>Satuan Audit</option>
+                    <option>Direktorat SDM</option>
+                    <option>Direktorat Aset</option>
+                    <option>Direktorat Komersial</option>
+                    <option>Divisi IT</option>
+                    <option>Direktorat Keuangan</option>
+                    <option>Divisi Pengadaan</option>
+                    <option>Direktorat Operasi</option>
+                    <option>Divisi Hukum</option>
+                    <option>Divisi K3</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <div class="form-label">Tanggal *</div>
+                  <input class="form-input" id="inp-tgl" type="date" value="2024-05-29">
+                </div>
+                <div class="form-group">
+                  <div class="form-label">Status *</div>
+                  <select class="form-input" id="inp-status">
+                    <option value="">— Pilih Status —</option>
+                    <option>Arsip Aktif</option>
+                    <option>Arsip Inaktif</option>
+                    <option>Dipinjam</option>
+                    <option>Overdue</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <div class="form-label">Lead Time (hari)</div>
+                  <input class="form-input" id="inp-lead" type="number" min="0" max="30" step="0.1" placeholder="2.84">
+                </div>
+                <div class="form-group" style="align-self:flex-end">
+                  <div class="form-label" style="opacity:0;user-select:none">_</div>
+                  <div style="font-size:11px;color:var(--muted);padding:8px 0">* wajib diisi</div>
+                </div>
+              </div>
+
+              <div class="submit-row">
+                <button class="btn-submit" onclick="addDocument()">
+                  <span>✚</span> Simpan Dokumen
+                </button>
+                <button class="btn-reset-form" onclick="resetForm()">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- ACTIVITY FEED -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom:12px">
+                <div>
+                  <div class="card-title"><span class="live-dot"></span>Aktivitas Terkini</div>
+                  <div class="card-sub">Dokumen yang baru ditambahkan sesi ini</div>
+                </div>
+                <button class="topbar-btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="clearFeed()">Hapus Log</button>
+              </div>
+              <div id="activity-feed" style="max-height:240px;overflow-y:auto">
+                <div class="feed-empty" id="feed-empty">Belum ada dokumen ditambahkan</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: CSV UPLOAD -->
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="form-section-title">📂 Upload CSV / Import Massal</div>
+
+              <div class="upload-zone" id="upload-zone">
+                <input type="file" id="csv-file-input" accept=".csv,.txt" onchange="handleCSVFile(this.files[0])">
+                <div class="upload-icon">📁</div>
+                <div class="upload-title">Drag & drop file CSV di sini</div>
+                <div class="upload-sub">atau klik untuk memilih file</div>
+                <div class="upload-formats">
+                  <span class="format-chip">CSV</span>
+                  <span class="format-chip">UTF-8</span>
+                  <span class="format-chip">COMMA SEPARATED</span>
+                </div>
+              </div>
+
+              <a class="csv-template-link" onclick="downloadCSVTemplate()">⬇ Download Template CSV</a>
+
+              <!-- CSV PREVIEW -->
+              <div class="csv-preview" id="csv-preview">
+                <div class="csv-preview-header">
+                  <div class="csv-preview-title">📋 Preview Data</div>
+                  <span class="csv-row-count" id="csv-row-count">0 baris</span>
+                </div>
+                <div class="csv-table-wrap">
+                  <table class="csv-table">
+                    <thead>
+                      <tr id="csv-thead-row"></tr>
+                    </thead>
+                    <tbody id="csv-tbody"></tbody>
+                  </table>
+                </div>
+                <button class="csv-import-btn" onclick="importCSVData()">
+                  ⬆ Import <span id="csv-import-count">0</span> Dokumen ke Dashboard
+                </button>
+              </div>
+            </div>
+
+            <!-- FORMAT GUIDE -->
+            <div class="card">
+              <div class="form-section-title">📖 Panduan Format CSV</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
+                File CSV harus memiliki header berikut di baris pertama:
+              </div>
+              <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2);margin-bottom:12px;overflow-x:auto;white-space:nowrap">
+                jenis,no,perihal,kat,unit,tgl,status,lead
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;gap:10px;font-size:12px">
+                  <span style="font-family:'DM Mono';font-size:11px;color:var(--accent);width:80px;flex-shrink:0">jenis</span>
+                  <span style="color:var(--muted)">masuk / keluar</span>
+                </div>
+                <div style="display:flex;gap:10px;font-size:12px">
+                  <span style="font-family:'DM Mono';font-size:11px;color:var(--accent);width:80px;flex-shrink:0">no</span>
+                  <span style="color:var(--muted)">Nomor dokumen (cth: KTR/2024/00001)</span>
+                </div>
+                <div style="display:flex;gap:10px;font-size:12px">
+                  <span style="font-family:'DM Mono';font-size:11px;color:var(--accent);width:80px;flex-shrink:0">kat</span>
+                  <span style="color:var(--muted)">Kontrak / Surat Menyurat / Laporan / Legal / Dokumen Teknis / Produk Hukum / Buku / Penghargaan / Lainnya</span>
+                </div>
+                <div style="display:flex;gap:10px;font-size:12px">
+                  <span style="font-family:'DM Mono';font-size:11px;color:var(--accent);width:80px;flex-shrink:0">tgl</span>
+                  <span style="color:var(--muted)">Format YYYY-MM-DD (cth: 2024-05-15)</span>
+                </div>
+                <div style="display:flex;gap:10px;font-size:12px">
+                  <span style="font-family:'DM Mono';font-size:11px;color:var(--accent);width:80px;flex-shrink:0">status</span>
+                  <span style="color:var(--muted)">Arsip Aktif / Arsip Inaktif / Dipinjam / Overdue</span>
+                </div>
+                <div style="display:flex;gap:10px;font-size:12px">
+                  <span style="font-family:'DM Mono';font-size:11px;color:var(--accent);width:80px;flex-shrink:0">lead</span>
+                  <span style="color:var(--muted)">Angka desimal (cth: 2.84)</span>
+                </div>
+              </div>
+              <div style="margin-top:12px;padding:10px 12px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:8px;font-size:11px;color:var(--amber)">
+                ⚠ Header CSV harus persis sama (huruf kecil, tanpa spasi). Baris tanpa nilai wajib akan dilewati otomatis.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const DATA = {
+  tren: {
+    bulan: ['2024-01','2024-02','2024-03','2024-04','2024-05'],
+    label: ['Jan','Feb','Mar','Apr','Mei'],
+    masuk: [3231,2963,3310,3096,3238],
+    keluar: [2985,2653,2864,2788,2922],
+    internal: [1733,1642,1769,1679,1853]
+  },
+  status: [
+    {label:'Arsip Aktif', val:25173, pct:65, color:'#22c55e'},
+    {label:'Arsip Inaktif', val:7745, pct:20, color:'#94a3b8'},
+    {label:'Dipinjam', val:3872, pct:10, color:'#0891b2'},
+    {label:'Overdue', val:1936, pct:5, color:'#ef4444'}
+  ],
+  masukStatus: [
+    {label:'Arsip Aktif', val:10331, color:'#22c55e'},
+    {label:'Arsip Inaktif', val:3159, color:'#94a3b8'},
+    {label:'Dipinjam', val:1562, color:'#0891b2'},
+    {label:'Overdue', val:786, color:'#ef4444'}
+  ],
+  keluarStatus: [
+    {label:'Arsip Aktif', val:9173, color:'#22c55e'},
+    {label:'Arsip Inaktif', val:2858, color:'#94a3b8'},
+    {label:'Dipinjam', val:1476, color:'#0891b2'},
+    {label:'Overdue', val:705, color:'#ef4444'}
+  ],
+  kategori: {
+    Kontrak: 8632, 'Surat Menyurat': 7214, Lainnya: 6952,
+    'Dokumen Teknis': 6875, Laporan: 5432, Legal: 3621,
+    'Produk Hukum': 2184, Buku: 1547, Penghargaan: 869
+  },
+  masukKat: {
+    Kontrak: 3574, 'Surat Menyurat': 2971, Lainnya: 2826,
+    'Dokumen Teknis': 2796, Laporan: 2187, Legal: 1484,
+    'Produk Hukum': 897, Buku: 634, Penghargaan: 357
+  },
+  keluarKat: {
+    Kontrak: 3226, 'Surat Menyurat': 2646, Lainnya: 2505,
+    'Dokumen Teknis': 2518, Laporan: 1990, Legal: 1327,
+    'Produk Hukum': 814, Buku: 571, Penghargaan: 310
+  },
+  masukUnit: {
+    'Direktorat SDM': 1652, 'Direktorat Aset': 1633, 'Satuan Audit': 1641,
+    'Divisi IT': 1613, 'Direktorat Komersial': 1612, 'Divisi Hukum': 1566,
+    'Direktorat Keuangan': 1558, 'Divisi Pengadaan': 1548, 'Direktorat Operasi': 1517,
+    'Divisi K3': 1498
+  },
+  keluarUnit: {
+    'Direktorat SDM': 1463, 'Satuan Audit': 1451, 'Direktorat Keuangan': 1484,
+    'Direktorat Aset': 1426, 'Direktorat Operasi': 1442, 'Direktorat Komersial': 1396,
+    'Divisi IT': 1399, 'Divisi K3': 1417, 'Divisi Pengadaan': 1373, 'Divisi Hukum': 1361
+  },
+  leadTime: [2.82, 2.82, 2.84, 2.87, 2.83],
+  searchTerms: [
+    {term:'Kontrak Pengadaan', count: 1247},
+    {term:'Surat Keputusan', count: 983},
+    {term:'Laporan Keuangan', count: 876},
+    {term:'Perjanjian Kerjasama', count: 754},
+    {term:'Izin Operasional', count: 612},
+    {term:'Dokumen Teknis', count: 498},
+  ]
+};
+
+// Simulated dataset rows
+const statusList = ['Arsip Aktif','Arsip Inaktif','Dipinjam','Overdue'];
+const katList = ['Kontrak','Surat Menyurat','Lainnya','Dokumen Teknis','Laporan','Legal','Produk Hukum','Buku','Penghargaan'];
+const COLORS = ['#2563eb','#7c3aed','#0891b2','#16a34a','#d97706','#dc2626','#ea580c','#65a30d','#db2777'];const unitList = ['Satuan Audit','Direktorat SDM','Direktorat Aset','Direktorat Komersial','Divisi IT','Direktorat Keuangan','Divisi Pengadaan','Direktorat Operasi','Divisi Hukum','Divisi K3'];
+const pihakList = ['LKPP','BPK RI','Kemenhub RI','PT Wijaya Karya','PT Len Industri','Konsultan Hukum X','Direktorat Operasi','Divisi IT'];
+const bulanList = ['2024-01','2024-02','2024-03','2024-04','2024-05'];
+const bulanDates = {
+  '2024-01': ['2024-01-05','2024-01-11','2024-01-18','2024-01-23','2024-01-27'],
+  '2024-02': ['2024-02-03','2024-02-09','2024-02-14','2024-02-19','2024-02-25'],
+  '2024-03': ['2024-03-02','2024-03-08','2024-03-15','2024-03-21','2024-03-28'],
+  '2024-04': ['2024-04-04','2024-04-10','2024-04-17','2024-04-23','2024-04-29'],
+  '2024-05': ['2024-05-03','2024-05-09','2024-05-16','2024-05-23','2024-05-29']
+};
+
+function fakeRows(arah, count) {
+  const rows = [];
+  const statWeights = arah === 'Masuk'
+    ? [10331,3159,1562,786] : [9173,2858,1476,705];
+  for (let i = 0; i < count; i++) {
+    const b = bulanList[i % 5];
+    const kat = katList[i % katList.length];
+    const unit = unitList[i % unitList.length];
+    const statIdx = (() => {
+      const r = Math.random() * 15838;
+      let cum = 0;
+      for (let s = 0; s < statWeights.length; s++) {
+        cum += statWeights[s]; if (r < cum) return s;
+      } return 0;
+    })();
+    const dates = bulanDates[b];
+    const tgl = dates[i % dates.length];
+    const lead = (2 + Math.random() * 4).toFixed(2);
+    const prefix = kat === 'Kontrak' ? 'KTR' : kat === 'Surat Menyurat' ? 'SRT' : kat === 'Laporan' ? 'LPR' : kat === 'Legal' ? 'LGL' : kat === 'Dokumen Teknis' ? 'TKS' : kat === 'Produk Hukum' ? 'PHK' : kat === 'Buku' ? 'BKU' : kat === 'Penghargaan' ? 'PGH' : 'LNY';
+    rows.push({
+      no: `${prefix}/2024/${String(i+1).padStart(5,'0')}`,
+      perihal: `[${kat}] Dokumen No.${i+1}`,
+      kat, unit, tgl, status: statusList[statIdx], lead
+    });
+  }
+  return rows;
+}
+
+const allMasuk = fakeRows('Masuk', 300);
+const allKeluar = fakeRows('Keluar', 300);
+let filteredMasuk = [...allMasuk];
+let filteredKeluar = [...allKeluar];
+let pageIdxMasuk = 0;
+let pageIdxKeluar = 0;
+const PAGE_SIZE = 10;
+
+const lemariData = [
+  {kode:'L-01A', lantai:1, ruang:'Ruang Arsip 1A', maks:1000, isi:980, kat:'Kontrak'},
+  {kode:'L-01B', lantai:1, ruang:'Ruang Arsip 1B', maks:1000, isi:950, kat:'Surat Menyurat'},
+  {kode:'L-01C', lantai:1, ruang:'Ruang Arsip 1C', maks:1000, isi:760, kat:'Laporan'},
+  {kode:'L-01D', lantai:1, ruang:'Ruang Arsip 1D', maks:1000, isi:640, kat:'Lainnya'},
+  {kode:'L-01E', lantai:1, ruang:'Ruang Arsip 1E', maks:1000, isi:550, kat:'Legal'},
+  {kode:'L-02A', lantai:2, ruang:'Ruang Arsip 2A', maks:1000, isi:920, kat:'Dokumen Teknis'},
+  {kode:'L-02B', lantai:2, ruang:'Ruang Arsip 2B', maks:1000, isi:880, kat:'Kontrak'},
+  {kode:'L-02C', lantai:2, ruang:'Ruang Arsip 2C', maks:1000, isi:810, kat:'Surat Menyurat'},
+  {kode:'L-02D', lantai:2, ruang:'Ruang Arsip 2D', maks:1000, isi:720, kat:'Laporan'},
+  {kode:'L-02E', lantai:2, ruang:'Ruang Arsip 2E', maks:1000, isi:590, kat:'Legal'},
+  {kode:'L-03A', lantai:3, ruang:'Ruang Arsip 3A', maks:1000, isi:780, kat:'Kontrak'},
+  {kode:'L-03B', lantai:3, ruang:'Ruang Arsip 3B', maks:1000, isi:700, kat:'Lainnya'},
+  {kode:'L-03C', lantai:3, ruang:'Ruang Arsip 3C', maks:1000, isi:660, kat:'Dokumen Teknis'},
+  {kode:'L-03D', lantai:3, ruang:'Ruang Arsip 3D', maks:1000, isi:520, kat:'Surat Menyurat'},
+  {kode:'L-03E', lantai:3, ruang:'Ruang Arsip 3E', maks:1000, isi:480, kat:'Laporan'},
+  {kode:'L-04A', lantai:4, ruang:'Ruang Arsip 4A', maks:1000, isi:960, kat:'Legal'},
+  {kode:'L-04B', lantai:4, ruang:'Ruang Arsip 4B', maks:1000, isi:830, kat:'Kontrak'},
+  {kode:'L-04C', lantai:4, ruang:'Ruang Arsip 4C', maks:1000, isi:750, kat:'Surat Menyurat'},
+  {kode:'L-04D', lantai:4, ruang:'Ruang Arsip 4D', maks:1000, isi:630, kat:'Dokumen Teknis'},
+  {kode:'L-04E', lantai:4, ruang:'Ruang Arsip 4E', maks:1000, isi:410, kat:'Lainnya'},
+];
+
+/* ══════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════ */
+function fmt(n) { return n.toLocaleString('id-ID'); }
+function color(s) {
+  if (s === 'Arsip Aktif') return 'pill-green';
+  if (s === 'Dipinjam') return 'pill-blue';
+  if (s === 'Overdue') return 'pill-red';
+  return 'pill-purple';
+}
+
+function drawBarChart(containerId, data, colorFn) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const entries = Object.entries(data).sort((a,b) => b[1]-a[1]);
+  const max = entries.length && entries[0][1] > 0 ? entries[0][1] : 1;
+  el.innerHTML = entries.map(([k,v],i) => `
+    <div class="bar-row">
+      <div class="bar-label" title="${k}">${k}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/max*100).toFixed(1)}%;background:${colorFn(i)}"></div></div>
+      <div class="bar-val">${v > 0 ? fmt(v) : '–'}</div>
+    </div>`).join('');
+}
+
+function colorIdx(i) { return COLORS[i % COLORS.length]; }
+
+function drawDonut(svgId, legendId, items) {
+  const svg = document.getElementById(svgId);
+  const legend = document.getElementById(legendId);
+  if (!svg || !legend) return;
+  const total = items.reduce((s,i) => s+i.val, 0);
+  const cx = 65, cy = 65, R = 52, r = 33;
+  let start = -Math.PI/2;
+  let paths = '';
+  items.forEach(item => {
+    const angle = (item.val / total) * 2 * Math.PI;
+    const end = start + angle;
+    const x1 = cx + R * Math.cos(start), y1 = cy + R * Math.sin(start);
+    const x2 = cx + R * Math.cos(end), y2 = cy + R * Math.sin(end);
+    const ix1 = cx + r * Math.cos(end), iy1 = cy + r * Math.sin(end);
+    const ix2 = cx + r * Math.cos(start), iy2 = cy + r * Math.sin(start);
+    const large = angle > Math.PI ? 1 : 0;
+    paths += `<path d="M${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} L${ix1},${iy1} A${r},${r} 0 ${large} 0 ${ix2},${iy2} Z" fill="${item.color}" opacity="0.85"/>`;
+    start = end;
+  });
+  const pct = ((items[0].val / total) * 100).toFixed(0);
+  svg.innerHTML = paths + `<circle cx="${cx}" cy="${cy}" r="${r-4}" fill="var(--surface)"/>
+    <text x="${cx}" y="${cy+4}" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">${pct}%</text>`;
+  legend.innerHTML = items.map(item => `
+    <div style="display:flex;align-items:center;gap:6px;font-size:11px">
+      <div style="width:8px;height:8px;border-radius:2px;background:${item.color};flex-shrink:0"></div>
+      <span style="color:var(--muted)">${item.label}</span>
+      <span style="font-family:'DM Mono',monospace;color:var(--text);margin-left:4px">${((item.val/total)*100).toFixed(0)}%</span>
+    </div>`).join('');
+}
+
+function drawPie(svgId, legendId, items) {
+  const svg = document.getElementById(svgId);
+  const legend = document.getElementById(legendId);
+  if (!svg || !legend) return;
+  const total = items.reduce((s,i) => s+i.val, 0);
+  const cx = 60, cy = 60, R = 54;
+  let start = -Math.PI/2;
+  let paths = '';
+  items.forEach(item => {
+    const angle = (item.val / total) * 2 * Math.PI;
+    const end = start + angle;
+    const x1 = cx + R * Math.cos(start), y1 = cy + R * Math.sin(start);
+    const x2 = cx + R * Math.cos(end), y2 = cy + R * Math.sin(end);
+    const large = angle > Math.PI ? 1 : 0;
+    paths += `<path d="M${cx},${cy} L${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} Z" fill="${item.color}" opacity="0.85" stroke="white" stroke-width="2"/>`;
+    start = end;
+  });
+  svg.innerHTML = paths;
+  legend.innerHTML = items.map(item => `
+    <div class="pie-legend-item">
+      <div class="pie-dot" style="background:${item.color}"></div>
+      <span>${item.label}</span>
+      <span class="pie-legend-val">${fmt(item.val)}</span>
+    </div>`).join('');
+}
+
+function drawLineChart(svgId, datasets) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const W = 440, H = 120, pad = { t:10, b:20, l:8, r:8 };
+  const iW = W - pad.l - pad.r;
+  const iH = H - pad.t - pad.b;
+  const allVals = datasets.flatMap(d => d.data);
+  const minV = Math.min(...allVals) * 0.93;
+  const maxV = Math.max(...allVals) * 1.04;
+  const xs = (i) => pad.l + (i / (datasets[0].data.length - 1)) * iW;
+  const ys = (v) => pad.t + iH - ((v - minV) / (maxV - minV)) * iH;
+  let html = '';
+  datasets.forEach(ds => {
+    const pts = ds.data.map((v, i) => `${xs(i)},${ys(v)}`).join(' ');
+    const areaPts = `${xs(0)},${H-pad.b} ` + ds.data.map((v,i) => `${xs(i)},${ys(v)}`).join(' ') + ` ${xs(ds.data.length-1)},${H-pad.b}`;
+    html += `<polygon points="${areaPts}" fill="${ds.color}" opacity="0.07"/>`;
+    html += `<polyline points="${pts}" fill="none" stroke="${ds.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    ds.data.forEach((v, i) => {
+      html += `<circle cx="${xs(i)}" cy="${ys(v)}" r="3" fill="${ds.color}" stroke="white" stroke-width="1.5"/>`;
+    });
+  });
+  // x labels
+  DATA.tren.label.forEach((l,i) => {
+    html += `<text x="${xs(i)}" y="${H-2}" text-anchor="middle" fill="#64748b" font-size="9">${l}</text>`;
+  });
+  svg.innerHTML = html;
+}
+
+function drawTrendSvg(svgId, dataArr, clr) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const W = 500, H = 130, pad = {t:16, b:28, l:12, r:12};
+  const iW = W - pad.l - pad.r;
+  const iH = H - pad.t - pad.b;
+  const minV = Math.min(...dataArr) * 0.93;
+  const maxV = Math.max(...dataArr) * 1.04;
+  const xs = i => pad.l + (i / (dataArr.length-1)) * iW;
+  const ys = v => pad.t + iH - ((v - minV)/(maxV - minV)) * iH;
+  const pts = dataArr.map((v,i) => `${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(' ');
+  const area = `${xs(0).toFixed(1)},${(pad.t+iH).toFixed(1)} ` + pts + ` ${xs(dataArr.length-1).toFixed(1)},${(pad.t+iH).toFixed(1)}`;
+  let html = `
+    <defs>
+      <linearGradient id="grad_${svgId}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${clr}" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="${clr}" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    <polygon points="${area}" fill="url(#grad_${svgId})"/>
+    <polyline points="${pts}" fill="none" stroke="${clr}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  dataArr.forEach((v,i) => {
+    html += `<circle cx="${xs(i).toFixed(1)}" cy="${ys(v).toFixed(1)}" r="4" fill="${clr}" stroke="white" stroke-width="2"/>`;
+    html += `<text x="${xs(i).toFixed(1)}" y="${(ys(v)-8).toFixed(1)}" text-anchor="middle" fill="${clr}" font-size="10" font-weight="600">${fmt(v)}</text>`;
+  });
+  svg.innerHTML = html;
+}
+
+function drawLeadTimeChart() {
+  const el = document.getElementById('leadtime-chart');
+  if (!el) return;
+  const data = DATA.leadTime;
+  const labels = DATA.tren.label;
+  const min = 2.8, max = 2.9;
+  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">` +
+    data.map((v,i) => `
+      <div class="bar-row">
+        <div class="bar-label">${labels[i]}</div>
+        <div class="bar-track" style="height:10px">
+          <div class="bar-fill" style="width:${((v-min)/(max-min)*60+40).toFixed(0)}%;background:var(--amber)"></div>
+        </div>
+        <div class="bar-val" style="color:var(--amber)">${v}</div>
+      </div>`).join('') +
+    `</div><div style="margin-top:12px;font-size:11px;color:var(--muted);text-align:center">Avg keseluruhan: <strong style="color:var(--text)">2.84 hari</strong></div>`;
+}
+
+function drawSearchActivity(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const max = DATA.searchTerms[0].count;
+  el.innerHTML = DATA.searchTerms.map((s,i) => `
+    <div class="search-item">
+      <div class="search-rank">#${i+1}</div>
+      <div>
+        <div class="search-term">${s.term}</div>
+        <div class="search-bar-mini" style="width:${(s.count/max*100).toFixed(0)}%"></div>
+      </div>
+      <div class="search-count">${fmt(s.count)}</div>
+    </div>`).join('');
+}
+
+function drawArsipLokasi() {
+  const container = document.getElementById('arsip-lokasi-list');
+  if (!container) return;
+  const lantais = [1,2,3,4];
+  container.innerHTML = lantais.map(l => {
+    const items = lemariData.filter(d => d.lantai === l);
+    return `
+      <div style="margin-bottom:14px">
+        <div class="section-title">Lantai ${l}</div>
+        <div class="lemari-grid" style="grid-template-columns:repeat(5,1fr)">
+          ${items.map(d => {
+            const pct = (d.isi/d.maks*100).toFixed(0);
+            const cls = pct >= 90 ? 'full' : pct >= 70 ? 'high' : 'ok';
+            const clr = pct >= 90 ? '#ef4444' : pct >= 70 ? '#f59e0b' : '#22c55e';
+            return `
+              <div class="lemari-card ${cls}">
+                <div class="lemari-icon">🗄️</div>
+                <div class="lemari-name">${d.kode}</div>
+                <div class="lemari-loc" style="font-size:9px">${d.kat}</div>
+                <div class="lemari-pct" style="color:${clr}">${pct}%</div>
+                <div class="lemari-bar"><div class="lemari-fill" style="width:${pct}%;background:${clr}"></div></div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function drawArsipBar() {
+  const svg = document.getElementById('arsip-bar');
+  if (!svg) return;
+  const W = 200, H = 320;
+  const pad = {t:16, b:20, l:8, r:50};
+  const iH = H - pad.t - pad.b;
+  const barH = (iH / lemariData.length) - 3;
+  let html = '';
+  lemariData.forEach((d, i) => {
+    const pct = d.isi/d.maks;
+    const y = pad.t + i * (barH + 3);
+    const clr = pct >= 0.9 ? '#ef4444' : pct >= 0.7 ? '#f59e0b' : '#22c55e';
+    const bW = pct * (W - pad.l - pad.r);
+    html += `<rect x="${pad.l}" y="${y.toFixed(1)}" width="${(W-pad.l-pad.r).toFixed(1)}" height="${barH.toFixed(1)}" rx="2" fill="var(--surface2)"/>`;
+    html += `<rect x="${pad.l}" y="${y.toFixed(1)}" width="${bW.toFixed(1)}" height="${barH.toFixed(1)}" rx="2" fill="${clr}" opacity="0.75"/>`;
+    html += `<text x="${(W-pad.r+4).toFixed(1)}" y="${(y+barH/2+3.5).toFixed(1)}" fill="#64748b" font-size="8">${(pct*100).toFixed(0)}%</text>`;
+  });
+  svg.innerHTML = html;
+}
+
+function drawLemariTable() {
+  const tbody = document.getElementById('tbody-lemari');
+  if (!tbody) return;
+  tbody.innerHTML = lemariData.map(d => {
+    const pct = (d.isi/d.maks*100).toFixed(0);
+    const pillCls = pct >= 90 ? 'pill-red' : pct >= 70 ? 'pill-amber' : 'pill-green';
+    const status = pct >= 90 ? 'Hampir Penuh' : pct >= 70 ? 'Perlu Perhatian' : 'Normal';
+    return `<tr>
+      <td class="mono">${d.kode}</td>
+      <td>Lantai ${d.lantai}</td>
+      <td>${d.ruang}</td>
+      <td class="mono">${fmt(d.maks)}</td>
+      <td class="mono">${fmt(d.isi)}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:60px;height:5px;background:var(--surface2);border-radius:2px;overflow:hidden">
+            <div style="width:${pct}%;height:100%;background:${pct>=90?'var(--red)':pct>=70?'var(--amber)':'var(--green)'}"></div>
+          </div>
+          <span class="mono">${pct}%</span>
+        </div>
+      </td>
+      <td><span class="chip chip-masuk">${d.kat}</span></td>
+      <td><span class="status-pill ${pillCls}">${status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── TABLE RENDER ── */
+function renderTable(type, data, pageIdx) {
+  const tbodyId = `tbody-${type}`;
+  const subId = `tbl-${type}-sub`;
+  const infoId = `page-${type}-info`;
+  const tbody = document.getElementById(tbodyId);
+  const sub = document.getElementById(subId);
+  const info = document.getElementById(infoId);
+  if (!tbody) return;
+  const start = pageIdx * PAGE_SIZE;
+  const slice = data.slice(start, start + PAGE_SIZE);
+  const total = type === 'masuk' ? liveMasuk : liveKeluar;
+  tbody.innerHTML = slice.map(r => `<tr>
+    <td class="mono">${r.no}</td>
+    <td>${r.perihal}</td>
+    <td><span class="chip ${type === 'masuk' ? 'chip-masuk' : 'chip-keluar'}">${r.kat}</span></td>
+    <td style="font-size:11px;color:var(--muted)">${r.unit}</td>
+    <td class="mono">${r.tgl}</td>
+    <td><span class="status-pill ${color(r.status)}">${r.status}</span></td>
+    <td class="mono">${r.lead} hr</td>
+  </tr>`).join('');
+  if (sub) sub.textContent = `Menampilkan ${fmt(start+1)}–${fmt(Math.min(start+PAGE_SIZE, total))} dari ${fmt(total)} dokumen`;
+  if (info) info.textContent = `Hal ${pageIdx+1}/${Math.ceil(total/PAGE_SIZE)}`;
+}
+
+function prevPage(type) {
+  if (type === 'masuk') { if (pageIdxMasuk > 0) { pageIdxMasuk--; renderTable('masuk', filteredMasuk, pageIdxMasuk); } }
+  else { if (pageIdxKeluar > 0) { pageIdxKeluar--; renderTable('keluar', filteredKeluar, pageIdxKeluar); } }
+}
+function nextPage(type) {
+  if (type === 'masuk') { if ((pageIdxMasuk+1)*PAGE_SIZE < filteredMasuk.length) { pageIdxMasuk++; renderTable('masuk', filteredMasuk, pageIdxMasuk); } }
+  else { if ((pageIdxKeluar+1)*PAGE_SIZE < filteredKeluar.length) { pageIdxKeluar++; renderTable('keluar', filteredKeluar, pageIdxKeluar); } }
+}
+
+/* ══════════════════════════════════════════
+   FILTER — per Hari / Bulan / Tahun
+══════════════════════════════════════════ */
+
+/* Build active-filter chips summary */
+const BULAN_LABEL = ['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+function buildChips(prefix, removeCallback) {
+  const ids = {
+    tahun: `filter-${prefix}-tahun`, bulan: `filter-${prefix}-bulan`,
+    dari:  `filter-${prefix}-dari`,  sampai:`filter-${prefix}-sampai`,
+    kat:   `filter-${prefix}-kat`,   status:`filter-${prefix}-status`,
+    unit:  `filter-${prefix}-unit`
+  };
+  const chips = [];
+  const v = k => document.getElementById(ids[k])?.value || '';
+  if (v('tahun'))  chips.push({ label: v('tahun'),                key:'tahun' });
+  if (v('bulan'))  chips.push({ label: BULAN_LABEL[+v('bulan')],  key:'bulan' });
+  if (v('dari'))   chips.push({ label: '≥ ' + v('dari'),          key:'dari'  });
+  if (v('sampai')) chips.push({ label: '≤ ' + v('sampai'),        key:'sampai'});
+  if (v('kat'))    chips.push({ label: v('kat'),                  key:'kat'   });
+  if (v('status')) chips.push({ label: v('status'),               key:'status'});
+  if (v('unit'))   chips.push({ label: v('unit'),                 key:'unit'  });
+
+  const container = document.getElementById(`filter-${prefix}-chips`);
+  if (!container) return;
+  container.innerHTML = chips.map(c =>
+    `<span class="filter-chip-active" onclick="clearOneFilter('${prefix}','${c.key}')" title="Klik untuk hapus filter ini">
+      ${c.label} ×
+    </span>`
+  ).join('');
+}
+
+function clearOneFilter(prefix, key) {
+  const el = document.getElementById(`filter-${prefix}-${key}`);
+  if (!el) return;
+  el.value = '';
+  if (prefix === 'masuk') filterMasuk();
+  else filterKeluar();
+}
+
+function syncBulanState(prefix) {
+  // Keep bulan enabled regardless - user can filter by month alone
+  // Just provide visual hint that tahun+bulan = specific month/year
+}
+
+/* Build description string */
+function buildFilterDesc(prefix, count, total) {
+  const v = k => document.getElementById(`filter-${prefix}-${k}`)?.value || '';
+  const parts = [];
+  const tahun = v('tahun'), bulan = v('bulan'), dari = v('dari'), sampai = v('sampai');
+  const kat = v('kat'), status = v('status'), unit = v('unit');
+
+  // Periode
+  if (dari && sampai && dari === sampai) {
+    parts.push(`tanggal ${dari}`);
+  } else if (dari && sampai) {
+    parts.push(`${dari} – ${sampai}`);
+  } else if (dari) {
+    parts.push(`sejak ${dari}`);
+  } else if (sampai) {
+    parts.push(`s/d ${sampai}`);
+  } else if (tahun && bulan) {
+    parts.push(`${BULAN_LABEL[+bulan]} ${tahun}`);
+  } else if (tahun) {
+    parts.push(`tahun ${tahun}`);
+  } else if (bulan) {
+    parts.push(`bulan ${BULAN_LABEL[+bulan]} (semua tahun)`);
+  }
+
+  if (kat)    parts.push(kat);
+  if (status) parts.push(status);
+  if (unit)   parts.push(unit);
+
+  const aktif = parts.length > 0;
+  const desc = aktif
+    ? `${fmt(count)} dari ${fmt(total)} dokumen — ${parts.join(', ')}`
+    : `${prefix === 'masuk' ? 'dokumen masuk' : 'dokumen keluar'} — semua periode & kategori`;
+
+  return desc;
+}
+
+/* ── FILTER MASUK ── */
+function filterMasuk() {
+  const tahun  = document.getElementById('filter-masuk-tahun').value;
+  const bulan  = document.getElementById('filter-masuk-bulan').value;
+  const dari   = document.getElementById('filter-masuk-dari').value;
+  const sampai = document.getElementById('filter-masuk-sampai').value;
+  const kat    = document.getElementById('filter-masuk-kat').value;
+  const status = document.getElementById('filter-masuk-status').value;
+  const unit   = document.getElementById('filter-masuk-unit').value;
+  const q      = (document.getElementById('tbl-search-masuk')?.value || '').trim().toLowerCase();
+
+  // Show/hide clear button
+  const clearBtn = document.getElementById('tbl-search-masuk-clear');
+  if (clearBtn) clearBtn.style.display = q ? 'inline' : 'none';
+
+  filteredMasuk = allMasuk.filter(r => {
+    const tgl = r.tgl || '';
+    if (dari   && tgl < dari)   return false;
+    if (sampai && tgl > sampai) return false;
+    if (tahun  && tgl.substring(0, 4) !== tahun) return false;
+    if (bulan  && tgl.substring(5, 7) !== bulan) return false;
+    if (kat    && r.kat    !== kat)    return false;
+    if (status && r.status !== status) return false;
+    if (unit   && r.unit   !== unit)   return false;
+    if (q && !(
+      (r.no     && r.no.toLowerCase().includes(q)) ||
+      (r.perihal&& r.perihal.toLowerCase().includes(q)) ||
+      (r.kat    && r.kat.toLowerCase().includes(q)) ||
+      (r.unit   && r.unit.toLowerCase().includes(q)) ||
+      (r.status && r.status.toLowerCase().includes(q))
+    )) return false;
+    return true;
+  });
+
+  pageIdxMasuk = 0;
+  const countEl = document.getElementById('masuk-count');
+  const descEl  = document.getElementById('masuk-filter-desc');
+  if (countEl) countEl.textContent = fmt(filteredMasuk.length);
+  if (descEl)  descEl.textContent  = buildFilterDesc('masuk', filteredMasuk.length, liveMasuk);
+  buildChips('masuk');
+  renderTable('masuk', filteredMasuk, pageIdxMasuk);
+}
+
+function resetFilterMasuk() {
+  ['filter-masuk-tahun','filter-masuk-bulan','filter-masuk-kat','filter-masuk-status','filter-masuk-unit']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['filter-masuk-dari','filter-masuk-sampai']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  const srch = document.getElementById('tbl-search-masuk');
+  if (srch) { srch.value = ''; }
+  const clr = document.getElementById('tbl-search-masuk-clear');
+  if (clr) clr.style.display = 'none';
+  filteredMasuk = [...allMasuk];
+  pageIdxMasuk = 0;
+  const countEl = document.getElementById('masuk-count');
+  const descEl  = document.getElementById('masuk-filter-desc');
+  if (countEl) countEl.textContent = fmt(liveMasuk);
+  if (descEl)  descEl.textContent  = 'dokumen masuk — semua periode & kategori';
+  document.getElementById('filter-masuk-chips').innerHTML = '';
+  renderTable('masuk', filteredMasuk, pageIdxMasuk);
+}
+
+/* ── FILTER KELUAR ── */
+function filterKeluar() {
+  const tahun  = document.getElementById('filter-keluar-tahun').value;
+  const bulan  = document.getElementById('filter-keluar-bulan').value;
+  const dari   = document.getElementById('filter-keluar-dari').value;
+  const sampai = document.getElementById('filter-keluar-sampai').value;
+  const kat    = document.getElementById('filter-keluar-kat').value;
+  const status = document.getElementById('filter-keluar-status').value;
+  const unit   = document.getElementById('filter-keluar-unit').value;
+  const q      = (document.getElementById('tbl-search-keluar')?.value || '').trim().toLowerCase();
+
+  // Show/hide clear button
+  const clearBtn = document.getElementById('tbl-search-keluar-clear');
+  if (clearBtn) clearBtn.style.display = q ? 'inline' : 'none';
+
+  filteredKeluar = allKeluar.filter(r => {
+    const tgl = r.tgl || '';
+    if (dari   && tgl < dari)   return false;
+    if (sampai && tgl > sampai) return false;
+    if (tahun  && tgl.substring(0, 4) !== tahun) return false;
+    if (bulan  && tgl.substring(5, 7) !== bulan) return false;
+    if (kat    && r.kat    !== kat)    return false;
+    if (status && r.status !== status) return false;
+    if (unit   && r.unit   !== unit)   return false;
+    if (q && !(
+      (r.no     && r.no.toLowerCase().includes(q)) ||
+      (r.perihal&& r.perihal.toLowerCase().includes(q)) ||
+      (r.kat    && r.kat.toLowerCase().includes(q)) ||
+      (r.unit   && r.unit.toLowerCase().includes(q)) ||
+      (r.status && r.status.toLowerCase().includes(q))
+    )) return false;
+    return true;
+  });
+
+  pageIdxKeluar = 0;
+  const countEl = document.getElementById('keluar-count');
+  const descEl  = document.getElementById('keluar-filter-desc');
+  if (countEl) countEl.textContent = fmt(filteredKeluar.length);
+  if (descEl)  descEl.textContent  = buildFilterDesc('keluar', filteredKeluar.length, liveKeluar);
+  buildChips('keluar');
+  renderTable('keluar', filteredKeluar, pageIdxKeluar);
+}
+
+function resetFilterKeluar() {
+  ['filter-keluar-tahun','filter-keluar-bulan','filter-keluar-kat','filter-keluar-status','filter-keluar-unit']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['filter-keluar-dari','filter-keluar-sampai']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  const srch = document.getElementById('tbl-search-keluar');
+  if (srch) { srch.value = ''; }
+  const clr = document.getElementById('tbl-search-keluar-clear');
+  if (clr) clr.style.display = 'none';
+  filteredKeluar = [...allKeluar];
+  pageIdxKeluar = 0;
+  const countEl = document.getElementById('keluar-count');
+  const descEl  = document.getElementById('keluar-filter-desc');
+  if (countEl) countEl.textContent = fmt(liveKeluar);
+  if (descEl)  descEl.textContent  = 'dokumen keluar — semua periode & kategori';
+  document.getElementById('filter-keluar-chips').innerHTML = '';
+  renderTable('keluar', filteredKeluar, pageIdxKeluar);
+}
+
+/* ── BUILD YEAR DROPDOWN (dynamic from data) ── */
+function buildYearOptions() {
+  const years = new Set();
+  // Scan dari data tren (selalu tersedia saat init)
+  DATA.tren.bulan.forEach(b => { if (b && b.length >= 4) years.add(b.substring(0, 4)); });
+  // Scan dari rows (untuk data yang di-input manual / CSV)
+  [...allMasuk, ...allKeluar].forEach(r => {
+    if (r.tgl && r.tgl.length >= 4) years.add(r.tgl.substring(0, 4));
+  });
+  const sorted = [...years].sort();
+  ['filter-masuk-tahun','filter-keluar-tahun'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const cur = sel.value;
+    // Rebuild opsi (sudah ada opsi statis di HTML sebagai fallback, timpa dengan set lengkap)
+    sel.innerHTML = '<option value="">Semua Tahun</option>' +
+      sorted.map(y => `<option value="${y}"${y===cur?' selected':''}>${y}</option>`).join('');
+  });
+}
+
+/* ── SEARCH ── */
+function handleSearch(val) {
+  const v = val.toLowerCase().trim();
+  if (!v) return;
+  filteredMasuk = allMasuk.filter(r =>
+    r.no.toLowerCase().includes(v) || r.perihal.toLowerCase().includes(v) ||
+    r.kat.toLowerCase().includes(v) || r.unit.toLowerCase().includes(v)
+  );
+  filteredKeluar = allKeluar.filter(r =>
+    r.no.toLowerCase().includes(v) || r.perihal.toLowerCase().includes(v) ||
+    r.kat.toLowerCase().includes(v) || r.unit.toLowerCase().includes(v)
+  );
+  pageIdxMasuk = 0; pageIdxKeluar = 0;
+  renderTable('masuk', filteredMasuk, pageIdxMasuk);
+  renderTable('keluar', filteredKeluar, pageIdxKeluar);
+}
+
+/* ── EXPORT ── */
+function exportData() {
+  const headers = ['No. Dokumen','Perihal','Kategori','Unit','Tanggal','Status','Lead Time'];
+  const rows = [...filteredMasuk, ...filteredKeluar].slice(0, 100)
+    .map(r => [r.no, r.perihal, r.kat, r.unit, r.tgl, r.status, r.lead].join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'kai_zsd_dokumen.csv'; a.click();
+}
+
+/* ── NAVIGATION ── */
+const pageMeta = {
+  profile: { title:'Profile & Identitas Unit ZSD', sub:'PT Kereta Api Indonesia (Persero) — Pengelolaan Dokumen & Arsip' },
+  masuk:   { title:'Dokumen Masuk', sub:'Total 15,838 dokumen diterima Jan–Mei 2024' },
+  keluar:  { title:'Dokumen Keluar', sub:'Total 14,212 dokumen dikirim Jan–Mei 2024' },
+  arsip:   { title:'Lokasi Arsip', sub:'20 lemari • 4 lantai • 73.5% kapasitas terpakai' },
+  input:   { title:'Input Data', sub:'Tambah dokumen manual atau import CSV' }
+};
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + id);
+  if (pageEl) pageEl.classList.add('active');
+  if (el) el.classList.add('active');
+  const m = pageMeta[id] || pageMeta['profile'];
+  document.getElementById('pageTitle').textContent = m.title;
+  // Update topbar subtitle
+  const subEl = document.getElementById('pageSubTitle');
+  if (subEl) subEl.textContent = m.sub;
+}
+
+/* ══════════════════════════════════════════
+   LIVE COUNTERS (real running totals)
+══════════════════════════════════════════ */
+let liveTotal  = 38726;
+let liveMasuk  = 15838;
+let liveKeluar = 14212;
+let sessionAdded = 0;
+let sessionMasukAdded = 0;
+let sessionKeluarAdded = 0;
+let sessionCSVAdded = 0;
+
+/* ── TOAST ── */
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+  t.innerHTML = `<span style="font-size:16px">${icon}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.animation = 'none'; t.style.opacity = '0'; t.style.transform = 'translateY(12px)'; t.style.transition = 'all 0.3s'; setTimeout(() => t.remove(), 300); }, 2800);
+}
+
+/* ── FLASH STAT VALUE ── */
+function flashStat(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('updated');
+  void el.offsetWidth;
+  el.classList.add('updated');
+  setTimeout(() => el.classList.remove('updated'), 700);
+}
+
+/* ── UPDATE ALL STAT DISPLAYS ── */
+function updateStatDisplays() {
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = fmt(val); };
+  setTxt('stat-total',    liveTotal);
+  setTxt('stat-masuk',    liveMasuk);
+  setTxt('stat-keluar',   liveKeluar);
+  setTxt('nav-badge-masuk',  liveMasuk);
+  setTxt('nav-badge-keluar', liveKeluar);
+  flashStat('stat-total');
+  flashStat('stat-masuk');
+  flashStat('stat-keluar');
+  // session counters on input page
+  setTxt('inp-stat-added',  sessionAdded);
+  setTxt('inp-stat-masuk',  sessionMasukAdded);
+  setTxt('inp-stat-keluar', sessionKeluarAdded);
+  setTxt('inp-stat-csv',    sessionCSVAdded);
+  // update topbar sub on masuk/keluar pages
+  pageMeta.masuk.sub = `Total ${fmt(liveMasuk)} dokumen diterima Jan–Mei 2024`;
+  pageMeta.keluar.sub = `Total ${fmt(liveKeluar)} dokumen dikirim Jan–Mei 2024`;
+}
+
+/* ── REBUILD DATA AGGREGATES & REDRAW ── */
+function refreshCharts() {
+  // Recount kategori from allMasuk+allKeluar sample
+  const newKat = {};
+  const newMasukKat = {};
+  const newKeluarKat = {};
+  katList.forEach(k => { newKat[k] = 0; newMasukKat[k] = 0; newKeluarKat[k] = 0; });
+  allMasuk.forEach(r => { if (newMasukKat[r.kat] !== undefined) newMasukKat[r.kat]++; });
+  allKeluar.forEach(r => { if (newKeluarKat[r.kat] !== undefined) newKeluarKat[r.kat]++; });
+  katList.forEach(k => { newKat[k] = newMasukKat[k] + newKeluarKat[k]; });
+
+  DATA.kategori = newKat;
+  DATA.masukKat  = newMasukKat;
+  DATA.keluarKat = newKeluarKat;
+
+  drawBarChart('bar-kategori-profile', DATA.kategori, colorIdx);
+  drawBarChart('bar-masuk-kat', DATA.masukKat, colorIdx);
+  drawBarChart('bar-keluar-kat', DATA.keluarKat, colorIdx);
+
+  // Recount status
+  const mStatus = {Aktif:0, Inaktif:0, Dipinjam:0, Overdue:0};
+  const kStatus = {Aktif:0, Inaktif:0, Dipinjam:0, Overdue:0};
+  allMasuk.forEach(r => {
+    if (r.status === 'Arsip Aktif') mStatus.Aktif++;
+    else if (r.status === 'Arsip Inaktif') mStatus.Inaktif++;
+    else if (r.status === 'Dipinjam') mStatus.Dipinjam++;
+    else if (r.status === 'Overdue') mStatus.Overdue++;
+  });
+  allKeluar.forEach(r => {
+    if (r.status === 'Arsip Aktif') kStatus.Aktif++;
+    else if (r.status === 'Arsip Inaktif') kStatus.Inaktif++;
+    else if (r.status === 'Dipinjam') kStatus.Dipinjam++;
+    else if (r.status === 'Overdue') kStatus.Overdue++;
+  });
+
+  DATA.masukStatus = [
+    {label:'Arsip Aktif', val: mStatus.Aktif, color:'#22c55e'},
+    {label:'Arsip Inaktif', val: mStatus.Inaktif, color:'#94a3b8'},
+    {label:'Dipinjam', val: mStatus.Dipinjam, color:'#0891b2'},
+    {label:'Overdue', val: mStatus.Overdue, color:'#ef4444'}
+  ];
+  DATA.keluarStatus = [
+    {label:'Arsip Aktif', val: kStatus.Aktif, color:'#22c55e'},
+    {label:'Arsip Inaktif', val: kStatus.Inaktif, color:'#94a3b8'},
+    {label:'Dipinjam', val: kStatus.Dipinjam, color:'#0891b2'},
+    {label:'Overdue', val: kStatus.Overdue, color:'#ef4444'}
+  ];
+  drawDonut('donut-masuk', 'donut-masuk-legend', DATA.masukStatus);
+  drawDonut('donut-keluar', 'donut-keluar-legend', DATA.keluarStatus);
+
+  // Re-render tables
+  filteredMasuk = [...allMasuk];
+  filteredKeluar = [...allKeluar];
+  renderTable('masuk',  filteredMasuk,  pageIdxMasuk);
+  renderTable('keluar', filteredKeluar, pageIdxKeluar);
+  document.getElementById('masuk-count').textContent  = fmt(filteredMasuk.length);
+  document.getElementById('keluar-count').textContent = fmt(filteredKeluar.length);
+  buildYearOptions();
+}
+
+/* ── ACTIVITY FEED ── */
+const activityLog = [];
+function addFeedItem(jenis, perihal, kat, unit, source) {
+  const feed = document.getElementById('activity-feed');
+  const empty = document.getElementById('feed-empty');
+  if (empty) empty.remove();
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  const badgeCls = source === 'csv' ? 'feed-csv' : jenis === 'masuk' ? 'feed-masuk' : 'feed-keluar';
+  const badgeTxt = source === 'csv' ? 'CSV' : jenis === 'masuk' ? 'MASUK' : 'KELUAR';
+  const item = document.createElement('div');
+  item.className = 'feed-item';
+  item.innerHTML = `
+    <span class="feed-badge ${badgeCls}">${badgeTxt}</span>
+    <div class="feed-content">
+      <div class="feed-perihal">${perihal}</div>
+      <div class="feed-meta">${kat} • ${unit}</div>
+    </div>
+    <div class="feed-time">${timeStr}</div>`;
+  feed.insertBefore(item, feed.firstChild);
+  if (feed.children.length > 30) feed.removeChild(feed.lastChild);
+  activityLog.push({ jenis, perihal, kat, unit, source, time: timeStr });
+}
+function clearFeed() {
+  const feed = document.getElementById('activity-feed');
+  feed.innerHTML = '<div class="feed-empty" id="feed-empty">Belum ada dokumen ditambahkan</div>';
+  activityLog.length = 0;
+}
+
+/* ── FORM JENIS TOGGLE ── */
+function setJenis(v) {
+  document.getElementById('inp-jenis').value = v;
+  document.getElementById('btn-masuk').className  = 'jenis-btn' + (v === 'masuk'  ? ' sel-masuk'  : '');
+  document.getElementById('btn-keluar').className = 'jenis-btn' + (v === 'keluar' ? ' sel-keluar' : '');
+}
+
+/* ── VALIDATE + ADD DOCUMENT (manual form) ── */
+function addDocument() {
+  const fields = ['inp-no','inp-perihal','inp-kat','inp-unit','inp-tgl','inp-status'];
+  let ok = true;
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('error');
+    if (!el.value.trim()) { el.classList.add('error'); ok = false; }
+  });
+  if (!ok) { showToast('Lengkapi semua field yang wajib diisi', 'error'); return; }
+
+  const jenis  = document.getElementById('inp-jenis').value;
+  const no     = document.getElementById('inp-no').value.trim();
+  const perihal= document.getElementById('inp-perihal').value.trim();
+  const kat    = document.getElementById('inp-kat').value;
+  const unit   = document.getElementById('inp-unit').value;
+  const tgl    = document.getElementById('inp-tgl').value;
+  const status = document.getElementById('inp-status').value;
+  const lead   = parseFloat(document.getElementById('inp-lead').value) || 2.84;
+
+  const row = { no, perihal, kat, unit, tgl, status, lead: lead.toFixed(2) };
+
+  if (jenis === 'masuk') {
+    allMasuk.unshift(row);
+    liveMasuk++;
+    sessionMasukAdded++;
+  } else {
+    allKeluar.unshift(row);
+    liveKeluar++;
+    sessionKeluarAdded++;
+  }
+  liveTotal++;
+  sessionAdded++;
+
+  addFeedItem(jenis, perihal, kat, unit, 'manual');
+  updateStatDisplays();
+  refreshCharts();
+  showToast(`Dokumen "${perihal.slice(0,30)}…" berhasil disimpan`, 'success');
+  resetForm();
+}
+
+/* ── RESET FORM ── */
+function resetForm() {
+  ['inp-no','inp-perihal','inp-lead'].forEach(id => document.getElementById(id).value = '');
+  ['inp-kat','inp-unit','inp-status'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('inp-tgl').value = '2024-05-29';
+  ['inp-no','inp-perihal','inp-kat','inp-unit','inp-tgl','inp-status'].forEach(id => document.getElementById(id).classList.remove('error'));
+  setJenis('masuk');
+}
+
+/* ══════════════════════════════════════════
+   CSV UPLOAD
+══════════════════════════════════════════ */
+let csvParsedRows = [];
+
+function handleCSVFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => parseCSV(e.target.result);
+  reader.readAsText(file, 'UTF-8');
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) { showToast('File CSV kosong atau tidak valid', 'error'); return; }
+
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+  const required = ['jenis','no','perihal','kat','unit','tgl','status'];
+  const missing  = required.filter(h => !headers.includes(h));
+  if (missing.length) {
+    showToast(`Header tidak lengkap: ${missing.join(', ')}`, 'error');
+    return;
+  }
+
+  csvParsedRows = [];
+  const errors = [];
+  lines.slice(1).forEach((line, i) => {
+    const vals = line.split(',').map(v => v.trim());
+    const obj  = {};
+    headers.forEach((h, idx) => obj[h] = vals[idx] || '');
+    if (!obj.jenis || !obj.no || !obj.perihal || !obj.kat || !obj.unit || !obj.tgl || !obj.status) {
+      errors.push(i + 2); return;
+    }
+    obj.lead = obj.lead || '2.84';
+    csvParsedRows.push(obj);
+  });
+
+  if (!csvParsedRows.length) { showToast('Tidak ada baris valid di CSV', 'error'); return; }
+
+  // Show preview
+  const preview  = document.getElementById('csv-preview');
+  const theadRow = document.getElementById('csv-thead-row');
+  const tbody    = document.getElementById('csv-tbody');
+  const rowCount = document.getElementById('csv-row-count');
+  const impCount = document.getElementById('csv-import-count');
+
+  theadRow.innerHTML = headers.map(h => `<th>${h}</th>`).join('');
+  tbody.innerHTML = csvParsedRows.slice(0, 8).map(r =>
+    `<tr>${headers.map(h => `<td title="${r[h]}">${r[h]}</td>`).join('')}</tr>`
+  ).join('');
+
+  if (csvParsedRows.length > 8) {
+    tbody.innerHTML += `<tr><td colspan="${headers.length}" style="text-align:center;color:var(--muted);font-style:italic">… dan ${csvParsedRows.length - 8} baris lainnya</td></tr>`;
+  }
+
+  rowCount.textContent = `${csvParsedRows.length} baris valid`;
+  if (errors.length) rowCount.textContent += ` (${errors.length} baris dilewati)`;
+  impCount.textContent = csvParsedRows.length;
+  preview.classList.add('show');
+
+  showToast(`${csvParsedRows.length} baris siap diimport`, 'info');
+  if (errors.length) showToast(`${errors.length} baris dilewati (data tidak lengkap)`, 'error');
+}
+
+function importCSVData() {
+  if (!csvParsedRows.length) { showToast('Tidak ada data CSV yang diparsing', 'error'); return; }
+  let addedM = 0, addedK = 0;
+
+  csvParsedRows.forEach(r => {
+    const row = { no: r.no, perihal: r.perihal, kat: r.kat, unit: r.unit, tgl: r.tgl, status: r.status, lead: r.lead };
+    if (r.jenis.toLowerCase() === 'masuk') { allMasuk.unshift(row); addedM++; }
+    else { allKeluar.unshift(row); addedK++; }
+    addFeedItem(r.jenis.toLowerCase(), r.perihal, r.kat, r.unit, 'csv');
+  });
+
+  const total = addedM + addedK;
+  liveMasuk  += addedM;
+  liveKeluar += addedK;
+  liveTotal  += total;
+  sessionAdded       += total;
+  sessionMasukAdded  += addedM;
+  sessionKeluarAdded += addedK;
+  sessionCSVAdded    += total;
+
+  updateStatDisplays();
+  refreshCharts();
+  showToast(`✓ ${total} dokumen berhasil diimport (${addedM} masuk, ${addedK} keluar)`, 'success');
+
+  // Reset upload zone
+  csvParsedRows = [];
+  document.getElementById('csv-preview').classList.remove('show');
+  document.getElementById('csv-file-input').value = '';
+}
+
+/* ── CSV TEMPLATE DOWNLOAD ── */
+function downloadCSVTemplate() {
+  const header = 'jenis,no,perihal,kat,unit,tgl,status,lead';
+  const rows = [
+    'masuk,KTR/2024/00101,Kontrak Pengadaan Alat,Kontrak,Divisi Pengadaan,2024-05-10,Arsip Aktif,2.5',
+    'keluar,SRT/2024/00202,Surat Keputusan Direksi,Surat Menyurat,Direktorat SDM,2024-05-12,Arsip Aktif,1.8',
+    'masuk,LPR/2024/00303,Laporan Keuangan Q1,Laporan,Direktorat Keuangan,2024-05-14,Arsip Inaktif,3.2',
+    'masuk,PHK/2024/00404,Peraturan Direksi No.12,Produk Hukum,Divisi Hukum,2024-05-15,Arsip Aktif,2.0',
+    'keluar,BKU/2024/00505,Buku Pedoman Operasional KAI,Buku,Direktorat Operasi,2024-05-16,Arsip Aktif,1.5',
+    'masuk,PGH/2024/00606,Sertifikat Penghargaan ISO,Penghargaan,Satuan Audit,2024-05-17,Arsip Aktif,1.0',
+  ];
+  const csv  = [header, ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'template_kai_zsd.csv';
+  a.click();
+  showToast('Template CSV diunduh', 'info');
+}
+
+/* ── DRAG & DROP ZONE ── */
+function initUploadZone() {
+  const zone = document.getElementById('upload-zone');
+  if (!zone) return;
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && (file.name.endsWith('.csv') || file.name.endsWith('.txt'))) handleCSVFile(file);
+    else showToast('Hanya file .csv yang diterima', 'error');
+  });
+}
+
+/* ══════════════════════════════════════════
+   BERANDA CHART FUNCTIONS
+══════════════════════════════════════════ */
+
+
+
+
+
+/* ══════════════════════════════════════════
+   GLOBAL SEARCH
+══════════════════════════════════════════ */
+let gsTab = 'all';
+let gsFocusIdx = -1;
+let gsResults = [];
+
+function openGlobalSearch() {
+  document.getElementById('global-search-overlay').style.display = 'block';
+  setTimeout(() => {
+    const inp = document.getElementById('gs-input');
+    inp.focus();
+    if (inp.value) runGlobalSearch(inp.value);
+    else showGsEmpty('Ketik untuk mulai mencari dokumen…');
+  }, 50);
+}
+
+function closeGlobalSearch(e) {
+  if (e && e.target !== document.getElementById('global-search-overlay')) return;
+  document.getElementById('global-search-overlay').style.display = 'none';
+}
+
+function forceCloseGlobalSearch() {
+  document.getElementById('global-search-overlay').style.display = 'none';
+}
+
+function setGsTab(tab) {
+  gsTab = tab;
+  ['all','masuk','keluar'].forEach(t => {
+    document.getElementById('gs-tab-'+t).classList.toggle('gs-tab-active', t === tab);
+  });
+  const q = document.getElementById('gs-input').value;
+  runGlobalSearch(q);
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp('(' + escaped + ')', 'gi'), '<mark class="gs-hl">$1</mark>');
+}
+
+function runGlobalSearch(q) {
+  gsFocusIdx = -1;
+  const qTrim = q.trim().toLowerCase();
+  const countEl = document.getElementById('gs-count');
+
+  if (!qTrim) {
+    showGsEmpty('Ketik untuk mulai mencari dokumen…');
+    countEl.textContent = '';
+    return;
+  }
+
+  const searchIn = (arr) => arr.filter(r =>
+    (r.no     && r.no.toLowerCase().includes(qTrim)) ||
+    (r.perihal&& r.perihal.toLowerCase().includes(qTrim)) ||
+    (r.kat    && r.kat.toLowerCase().includes(qTrim)) ||
+    (r.unit   && r.unit.toLowerCase().includes(qTrim)) ||
+    (r.status && r.status.toLowerCase().includes(qTrim))
+  );
+
+  let masukRes = [], keluarRes = [];
+  if (gsTab === 'all' || gsTab === 'masuk')  masukRes  = searchIn(allMasuk).slice(0, 30);
+  if (gsTab === 'all' || gsTab === 'keluar') keluarRes = searchIn(allKeluar).slice(0, 30);
+
+  gsResults = [
+    ...masukRes.map(r => ({...r, _type:'masuk'})),
+    ...keluarRes.map(r => ({...r, _type:'keluar'}))
+  ];
+
+  const total = (searchIn(allMasuk).length) + (searchIn(allKeluar).length);
+  countEl.textContent = total > 0 ? `${fmt(Math.min(total, 60))} hasil` : '';
+
+  if (!gsResults.length) {
+    showGsEmpty(`Tidak ada dokumen yang cocok untuk "<strong>${q}</strong>"`);
+    return;
+  }
+
+  const container = document.getElementById('gs-results');
+  let html = '';
+
+  if (gsTab === 'all' && masukRes.length) {
+    html += `<div class="gs-section-label">📥 DOKUMEN MASUK (${fmt(searchIn(allMasuk).length)} hasil)</div>`;
+    masukRes.forEach((r, i) => html += gsResultHTML(r, 'masuk', i, q));
+  }
+  if (gsTab === 'all' && keluarRes.length) {
+    html += `<div class="gs-section-label">📤 DOKUMEN KELUAR (${fmt(searchIn(allKeluar).length)} hasil)</div>`;
+    keluarRes.forEach((r, i) => html += gsResultHTML(r, 'keluar', i + masukRes.length, q));
+  }
+  if (gsTab === 'masuk')  masukRes.forEach((r, i)  => html += gsResultHTML(r, 'masuk',  i, q));
+  if (gsTab === 'keluar') keluarRes.forEach((r, i) => html += gsResultHTML(r, 'keluar', i, q));
+
+  if (total > 60) html += `<div class="gs-empty" style="padding:12px;font-size:11px">… dan ${fmt(total - 60)} hasil lainnya. Persempit kata kunci untuk hasil lebih spesifik.</div>`;
+
+  container.innerHTML = html;
+}
+
+function gsResultHTML(r, type, idx, q) {
+  const badge = type === 'masuk'
+    ? `<span class="gs-result-badge gs-badge-masuk">MASUK</span>`
+    : `<span class="gs-result-badge gs-badge-keluar">KELUAR</span>`;
+  const pillClass = color(r.status);
+  return `<div class="gs-result-item" data-idx="${idx}"
+      onclick="gsGoTo('${type}', '${r.no.replace(/'/g,"\\'")}')">
+    ${badge}
+    <div style="flex:1;min-width:0">
+      <div class="gs-result-no">${highlight(r.no, q.trim())}</div>
+      <div class="gs-result-perihal">${highlight(r.perihal, q.trim())}</div>
+      <div class="gs-result-meta">
+        <span>${highlight(r.kat, q.trim())}</span>
+        <span>·</span>
+        <span>${highlight(r.unit, q.trim())}</span>
+        <span>·</span>
+        <span>${r.tgl}</span>
+        <span>·</span>
+        <span class="status-pill ${pillClass}" style="font-size:10px;padding:1px 7px">${r.status}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function showGsEmpty(msg) {
+  document.getElementById('gs-results').innerHTML =
+    `<div class="gs-empty">${msg}</div>`;
+}
+
+function gsGoTo(type, no) {
+  // Navigate to page and set search filter to the doc number
+  const navEl = document.getElementById('nav-' + type);
+  showPage(type, navEl);
+  forceCloseGlobalSearch();
+  setTimeout(() => {
+    const inp = document.getElementById('tbl-search-' + type);
+    if (inp) {
+      inp.value = no;
+      if (type === 'masuk') filterMasuk(); else filterKeluar();
+    }
+  }, 150);
+}
+
+function gsKeyNav(e) {
+  const items = document.querySelectorAll('#gs-results .gs-result-item');
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    gsFocusIdx = Math.min(gsFocusIdx + 1, items.length - 1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    gsFocusIdx = Math.max(gsFocusIdx - 1, 0);
+  } else if (e.key === 'Enter' && gsFocusIdx >= 0) {
+    e.preventDefault();
+    items[gsFocusIdx].click();
+    return;
+  } else if (e.key === 'Escape') {
+    forceCloseGlobalSearch(); return;
+  } else return;
+  items.forEach((el, i) => el.classList.toggle('gs-focused', i === gsFocusIdx));
+  items[gsFocusIdx]?.scrollIntoView({ block: 'nearest' });
+}
+
+// Ctrl+K shortcut
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    openGlobalSearch();
+  }
+  if (e.key === 'Escape') forceCloseGlobalSearch();
+});
+
+/* ── TABLE SEARCH CLEAR BUTTON ── */
+function clearTblSearch(type) {
+  const inp = document.getElementById('tbl-search-' + type);
+  if (inp) inp.value = '';
+  document.getElementById('tbl-search-' + type + '-clear').style.display = 'none';
+  if (type === 'masuk') filterMasuk(); else filterKeluar();
+}
+
+/* ── INIT ── */
+function init() {
+  // Profile charts
+  drawBarChart('bar-kategori-profile', DATA.kategori, colorIdx);
+  drawPie('pie-status-profile', 'legend-status-profile', DATA.status.map(s => ({label:s.label, val:s.val, color:s.color})));
+  drawLineChart('line-chart-profile', [
+    {data: DATA.tren.masuk, color: '#2563eb'},
+    {data: DATA.tren.keluar, color: '#7c3aed'},
+    {data: DATA.tren.internal, color: '#0891b2'},
+  ]);
+
+  // Masuk charts
+  drawTrendSvg('trend-masuk', DATA.tren.masuk, '#2563eb');
+  drawDonut('donut-masuk', 'donut-masuk-legend', DATA.masukStatus);
+  drawBarChart('bar-masuk-kat', DATA.masukKat, colorIdx);
+  drawBarChart('bar-masuk-unit', DATA.masukUnit, i => COLORS[i % COLORS.length]);
+  drawSearchActivity('search-masuk');
+  renderTable('masuk', filteredMasuk, pageIdxMasuk);
+
+  // Keluar charts
+  drawTrendSvg('trend-keluar', DATA.tren.keluar, '#7c3aed');
+  drawDonut('donut-keluar', 'donut-keluar-legend', DATA.keluarStatus);
+  drawBarChart('bar-keluar-kat', DATA.keluarKat, colorIdx);
+  drawBarChart('bar-keluar-unit', DATA.keluarUnit, i => COLORS[i % COLORS.length]);
+  drawLeadTimeChart();
+  renderTable('keluar', filteredKeluar, pageIdxKeluar);
+
+  // Arsip
+  drawArsipLokasi();
+  drawArsipBar();
+  drawLemariTable();
+
+  // Input page
+  initUploadZone();
+  updateStatDisplays();
+  buildYearOptions();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
